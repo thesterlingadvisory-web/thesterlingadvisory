@@ -649,3 +649,233 @@ html, body {
   .hidden.md\:flex { display: none !important; }
   .hidden.md\:block { display: none !important; }
 }
+
+/* Regulatory details within the existing service hero */
+.regulatory-guide {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.regulatory-applicability,
+.regulatory-panel {
+  min-width: 0;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  color: #374151;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.regulatory-applicability {
+  border-color: #e9dbbb;
+  background: #fbf5e8;
+}
+
+.regulatory-applicability h2,
+.regulatory-panel h2 {
+  margin: 0 0 0.75rem;
+  max-width: none;
+  color: #0b172a;
+  font: 700 1.0625rem/1.35 var(--font-heading);
+}
+
+.regulatory-applicability dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.regulatory-applicability dt {
+  color: #0b172a;
+  font-weight: 700;
+}
+
+.regulatory-applicability dd,
+.regulatory-panel p {
+  margin: 0;
+}
+
+.regulatory-panel p {
+  max-width: 78ch;
+}
+
+.regulatory-panel ul,
+.regulatory-panel ol {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.regulatory-panel ul {
+  list-style: disc;
+}
+
+.regulatory-panel ol {
+  list-style: decimal;
+}
+
+.regulatory-panel p + ul,
+.regulatory-panel p + ol {
+  margin-top: 0.65rem;
+}
+
+.regulatory-panel .regulatory-checklist,
+.regulatory-panel .regulatory-sources {
+  padding: 0;
+  list-style: none;
+}
+
+.regulatory-checklist li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.regulatory-checklist svg {
+  color: #8a641e;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-top: 0.25rem;
+}
+
+.regulatory-panel a {
+  color: #1a4268;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.regulatory-sources small {
+  display: block;
+  color: #5b6474;
+}
+
+.regulatory-faq + .regulatory-faq {
+  border-top: 1px solid #e5e7eb;
+}
+
+.regulatory-faq summary {
+  padding: 0.55rem 0;
+  color: #0b172a;
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.regulatory-faq[open] p {
+  padding: 0 0 0.75rem;
+}
+
+.regulatory-guide-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.regulatory-selects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.regulatory-selects label {
+  min-width: 0;
+  color: #0b172a;
+  font-weight: 650;
+}
+
+.regulatory-selects select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.3rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #8f9aac;
+  border-radius: 8px;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+  font-weight: 500;
+}
+
+.regulatory-selects select:focus-visible,
+.regulatory-faq summary:focus-visible {
+  outline: 2px solid #1a4268;
+  outline-offset: 2px;
+}
+
+.regulatory-jurisdiction-result:not(:empty) {
+  margin-top: 1.25rem;
+}
+
+.regulatory-jurisdiction-result h3,
+.regulatory-jurisdiction-result dt {
+  color: #0b172a;
+  font-weight: 700;
+}
+
+.regulatory-jurisdiction-result dl {
+  margin: 0.75rem 0;
+}
+
+.regulatory-jurisdiction-result .regulatory-sources {
+  margin-top: 0.75rem;
+}
+
+.regulatory-jurisdiction-result dl div {
+  display: grid;
+  gap: 0.25rem 0.75rem;
+  grid-template-columns: minmax(8rem, 28%) 1fr;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.regulatory-jurisdiction-result dd {
+  margin: 0;
+}
+
+.sd-document-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.sd-document-grid > :only-child {
+  grid-column: 1 / -1;
+}
+
+.services-mega-grid {
+  grid-template-columns: minmax(10rem, 260px) minmax(0, 1fr) minmax(12rem, 300px);
+  gap: clamp(1rem, 3vw, 3rem);
+}
+
+.home-hero-registration-timeline {
+  flex: 0 1 7.5rem;
+  max-width: 42%;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+@media (max-width: 1023px) {
+  .sd-hero-grid .sd-sidebar {
+    position: static !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .sd-document-grid,
+  .regulatory-applicability dl,
+  .regulatory-jurisdiction-result dl div {
+    grid-template-columns: 1fr;
+  }
+
+  .regulatory-guide-container {
+    padding-inline: 1rem;
+  }
+}

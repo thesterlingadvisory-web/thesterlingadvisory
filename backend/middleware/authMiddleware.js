@@ -9,37 +9,69 @@ if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
   }
 }
 
+const ALLOWED_ADMIN_ROLES = new Set(['SUPER_ADMIN', 'ADMIN']);
+
+function getAllowlistedAdminEmails() {
+  return new Set(
+    (process.env.ADMIN_EMAILS || '')
+      .split(',')
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean)
+  );
+}
+
 exports.protectAdmin = async (req, res, next) => {
   let token;
 
   if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
-    token = req.headers.authorization.split(' ')[1];
+    token = req.headers.authorization.split(' ')[1]?.trim();
   }
 
   if (!token) {
     return res.status(401).json({ success: false, error: 'Access denied: No authentication token provided.' });
   }
 
-  // Allow executive fallback token if Supabase user is not yet created or using standard ID
-  if (token === 'executive-passcode-auth' || token === 'sterling-admin-jwt') {
-    req.adminUser = { id: 'executive-admin', role: 'admin' };
-    return next();
+  if (!supabase) {
+    return res.status(503).json({ success: false, error: 'Authentication service is not configured.' });
   }
 
-  // Verify against Supabase Auth
-  if (supabase) {
-    try {
-      const { data: { user }, error } = await supabase.auth.getUser(token);
-      if (error || !user) {
-        return res.status(401).json({ success: false, error: 'Access denied: Invalid Supabase token.' });
-      }
-      req.adminUser = user;
-      return next();
-    } catch (err) {
-      console.warn('Supabase token check error:', err.message);
-      return res.status(401).json({ success: false, error: 'Access denied: Token verification failed.' });
+  try {
+    const { data: { user }, error } = await supabase.auth.getUser(token);
+    if (error || !user) {
+      return res.status(401).json({ success: false, error: 'Access denied: Invalid or expired session token.' });
     }
-  }
 
-  return res.status(401).json({ success: false, error: 'Access denied: Authentication service not available.' });
+    // Verify explicit administrator authorization via profiles.role or ADMIN_EMAILS allowlist
+    let isAuthorizedAdmin = false;
+    let adminRole = null;
+
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (!profileError && profile && ALLOWED_ADMIN_ROLES.has(profile.role)) {
+      isAuthorizedAdmin = true;
+      adminRole = profile.role;
+    }
+
+    if (!isAuthorizedAdmin) {
+      const allowlist = getAllowlistedAdminEmails();
+      if (user.email && allowlist.has(user.email.toLowerCase())) {
+        isAuthorizedAdmin = true;
+        adminRole = 'ADMIN';
+      }
+    }
+
+    if (!isAuthorizedAdmin) {
+      return res.status(403).json({ success: false, error: 'Forbidden: Administrator privileges required.' });
+    }
+
+    req.adminUser = { id: user.id, email: user.email, role: adminRole };
+    return next();
+  } catch (err) {
+    console.warn('Supabase token check error:', err.message);
+    return res.status(401).json({ success: false, error: 'Access denied: Token verification failed.' });
+  }
 };

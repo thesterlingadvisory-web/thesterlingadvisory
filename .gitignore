@@ -1,7 +1,13 @@
 node_modules/
 .env
-.env.local
+.env.*
+!.env.example
 .DS_Store
 dist/
 build/
 scratch/
+backend/data/leads.json
+fix-*.js
+mobile-fixes.js
+premium-admin.js
+refactor-admin.js

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Reveal } from '../../components/ui/Reveal';
 import { Counter } from '../../components/ui/Counter';
 import { useTheme } from '../../utils/ThemeContext';
+import { getServiceBySlug, incorporationCategory } from '../../data/services';
 import {
   ArrowRight, Building2, Calculator, ShieldCheck, Scale,
   ChevronDown, User, Users, Store, CheckCircle,
@@ -12,18 +13,23 @@ import {
 } from 'lucide-react';
 
 /* ── Institutional Hero Persona Retainers ── */
+function registrationCard(slug, tag) {
+  const { title, timeline } = getServiceBySlug(slug);
+  return { slug, title, timeline, tag };
+}
+
 const heroHubTabs = [
   {
     id: 'sole',
     label: 'Sole Proprietorship',
     title: 'Sole Proprietorship Package',
     badge: 'Best for Freelancers & Small Traders',
-    time: '2–5 Business Days',
+    time: 'Timing confirmed after review',
     desc: 'Everything you need to formally establish your sole proprietorship — MSME/Udyam registration, GST setup, and Shops & Establishment licence to open a current bank account and operate legally.',
     registrations: [
-      { name: 'MSME / Udyam Registration', fee: 'Instant Udyam Certificate', time: '1–2 Business Days', link: '/services/udyam-registration', tag: 'Bank KYC & Govt Benefits' },
-      { name: 'GST Registration', fee: 'Direct Expert Filing', time: '3–5 Business Days', link: '/services/gst-registration', tag: 'Pan-India Billing & Tax' },
-      { name: 'Shops & Establishment Licence', fee: 'State Labour Compliance', time: '3–7 Business Days', link: '/services/shops-establishments', tag: 'Local Trade Compliance' },
+      registrationCard('udyam-registration', 'Bank KYC & Govt Benefits'),
+      registrationCard('gst-registration', 'Pan-India Billing & Tax'),
+      registrationCard('shops-establishments', 'Local Trade Compliance'),
     ]
   },
   {
@@ -31,12 +37,12 @@ const heroHubTabs = [
     label: 'Private Ltd Company',
     title: 'Private Limited Company Package',
     badge: 'Most Popular · Funding-Ready Structure',
-    time: '10–14 Business Days',
+    time: 'Timing confirmed after review',
     desc: 'Complete Private Limited incorporation along with multi-state GST registration and trademark filing — everything your startup needs to raise investment and operate across India.',
     registrations: [
-      { name: 'Private Limited Incorporation', fee: 'Govt Registration Included', time: '10–15 Business Days', link: '/services/private-limited-company', tag: 'Limited Liability Structure' },
-      { name: 'Multi-State GST Registration', fee: 'Direct Expert Filing', time: '3–5 Business Days', link: '/services/gst-registration', tag: 'Inter-State Commerce' },
-      { name: 'Trademark Filing & Brand Shield', fee: 'Govt Registry Fee', time: 'Same-Day Priority Filing', link: '/services/trademark-registration', tag: 'Brand Name & Logo Protection' },
+      registrationCard('private-limited-company', 'Limited Liability Structure'),
+      registrationCard('gst-registration', 'Inter-State Commerce'),
+      registrationCard('trademark-registration', 'Brand Name & Logo Protection'),
     ]
   },
   {
@@ -44,7 +50,7 @@ const heroHubTabs = [
     label: 'Others',
     title: 'Other Business Structures',
     badge: 'LLP · OPC · Section 8 & More',
-    time: 'Varies by Structure',
+    time: 'Timing confirmed after review',
     desc: 'Explore other recognised legal structures — choose the one that fits your needs and get a full breakdown of the services included.',
     registrations: []
   },
@@ -57,12 +63,12 @@ const othersSubOptions = [
     label: 'LLP',
     title: 'Limited Liability Partnership',
     badge: 'Flexible Structure · Low Compliance',
-    time: '12–15 Business Days',
+    time: getServiceBySlug('llp-registration').timeline,
     desc: 'Combines partnership flexibility with limited liability protection. Ideal for professionals, consultants, and small service firms.',
     registrations: [
-      { name: 'LLP Incorporation', fee: 'Nominal Govt Fee', time: '12–15 Business Days', link: '/services/llp-registration', tag: 'Limited Liability Structure' },
-      { name: 'Trademark Registration', fee: 'Govt Registry Fee', time: 'Same-Day Priority Filing', link: '/services/trademark-registration', tag: 'Brand Name & Logo Protection' },
-      { name: 'GST Registration', fee: 'Direct Expert Filing', time: '3–5 Business Days', link: '/services/gst-registration', tag: 'Pan-India Billing & Tax' },
+      registrationCard('llp-registration', 'Limited Liability Structure'),
+      registrationCard('trademark-registration', 'Brand Name & Logo Protection'),
+      registrationCard('gst-registration', 'Pan-India Billing & Tax'),
     ]
   },
   {
@@ -70,12 +76,12 @@ const othersSubOptions = [
     label: 'OPC',
     title: 'One Person Company',
     badge: 'Solo Founder · Full Corporate Shield',
-    time: '10–12 Business Days',
+    time: 'Timing confirmed after review',
     desc: 'Full corporate limited liability protection tailored for solo founders and independent consultants — no second director required.',
     registrations: [
-      { name: 'OPC Incorporation', fee: 'Govt Registration Included', time: '10–12 Business Days', link: '/services/private-limited-company', tag: 'Solo Entrepreneur Setup' },
-      { name: 'GST Registration', fee: 'Direct Expert Filing', time: '3–5 Business Days', link: '/services/gst-registration', tag: 'Pan-India Billing & Tax' },
-      { name: 'Udyam MSME Registration', fee: 'Instant Udyam Certificate', time: '1–2 Business Days', link: '/services/udyam-registration', tag: 'Govt Benefits & Bank KYC' },
+      registrationCard('opc-registration', 'Solo Entrepreneur Setup'),
+      registrationCard('gst-registration', 'Pan-India Billing & Tax'),
+      registrationCard('udyam-registration', 'Govt Benefits & Bank KYC'),
     ]
   },
   {
@@ -83,54 +89,49 @@ const othersSubOptions = [
     label: 'Section 8',
     title: 'Section 8 Company (Non-Profit)',
     badge: 'NGO · CSR · Charitable Foundation',
-    time: '12–18 Business Days',
-    desc: 'Government-recognised non-profit structure for charitable trusts, foundations, educational institutions, and CSR-funded entities.',
+    time: 'Timing confirmed after review',
+    desc: 'Non-profit company structure for eligible charitable and other permitted objects.',
     registrations: [
-      { name: 'Section 8 Incorporation', fee: 'Central Licence Included', time: '12–18 Business Days', link: '/services/section-8-company', tag: 'Non-Profit Legal Status' },
-      { name: 'FCRA Registration', fee: 'Govt Filing Fee', time: '90–120 Days', link: '/services/section-8-company', tag: 'Foreign Donations Approval' },
-      { name: 'Udyam MSME Registration', fee: 'Instant Udyam Certificate', time: '1–2 Business Days', link: '/services/udyam-registration', tag: 'Govt Tender & Bank Benefits' },
+      registrationCard('section-8-company', 'Non-Profit Legal Status'),
+      registrationCard('udyam-registration', 'Govt Tender & Bank Benefits'),
     ]
   },
 ];
 
-/* ── Disciplines & Value-Focused Matrix Data ── */
-/* ── Disciplines & Value-Focused Matrix Data ── */
 const servicesMatrix = [
-  /* 10 Featured Flagship Cards (Shown in 'All Services') */
-  { title: 'Sole Proprietorship Registration', category: 'setup', slug: 'proprietorship-setup', tag: 'Company Setup', desc: 'The simplest and fastest way to start a business for freelancers and individual traders.', fee: 'Professional Filing', time: '2–5 Days', featured: false },
-  { title: 'Partnership Firm Registration', category: 'setup', slug: 'partnership-firm-registration', tag: 'Company Setup', desc: 'Formalize your business partnership with a registered deed to ensure clear terms and legal standing.', fee: 'Drafting & Notarization', time: '5–7 Days', featured: true },
-  { title: 'Limited Liability Partnership (LLP)', category: 'setup', slug: 'llp-registration', tag: 'Company Setup', desc: 'Combines the flexibility of a traditional partnership with the personal asset protection of a private limited company.', fee: 'Nominal Govt Fee', time: '12–15 Days', featured: true },
-  { title: 'Private Limited Company Registration', category: 'setup', slug: 'private-limited-company', tag: 'Company Setup', desc: 'The most reliable corporate structure for growing companies, protecting personal assets and making raising investment easy.', fee: 'Govt Registration Included', time: '10–15 Days', featured: true },
-  { title: 'GST Registration & Tax Setup', category: 'registrations', slug: 'gst-registration', tag: 'Tax Registration', desc: 'Official state and central GST registration required to bill customers PAN-India and sell across state borders.', fee: 'Direct Expert Filing', time: '3–5 Days', featured: true },
-  { title: 'Udyam (MSME) Registration', category: 'registrations', slug: 'udyam-registration', tag: 'Government Certificate', desc: 'Secures priority bank loans, 50% discount on government trademark fees, and special startup benefits.', fee: 'Instant Udyam Certificate', time: '1–2 Days', featured: true },
-  { title: 'DPIIT (Startup India) Recognition', category: 'registrations', slug: 'startup-india-recognition', tag: 'Startup Recognition', desc: 'Unlock 3-year tax exemptions, easier compliance, and fast-track IPR processing for your innovative startup.', fee: 'Govt Recognition', time: '3–5 Days', featured: true },
-  { title: 'FSSAI Food Safety License', category: 'license', slug: 'fssai-licence', tag: 'Trade License', desc: 'Mandatory government food license for food product manufacturers, restaurants, cafes, and cloud kitchens.', fee: 'State & Central Filing', time: '7–10 Days', featured: true },
-  { title: 'Shops & Establishments License', category: 'license', slug: 'shops-establishments', tag: 'Local License', desc: 'Official operating permit required by state labor departments for commercial offices, stores, and businesses.', fee: 'State Specific Fee', time: '3–7 Days', featured: true },
-  { title: 'Trademark Registration & Brand Shield', category: 'ip', slug: 'trademark-registration', tag: 'Brand Protection', desc: 'Protect your brand name, logo, and unique business identity against copycats across India.', fee: 'Govt Registry Fee', time: 'Same-Day Filing', featured: true },
-  { title: 'Import Export Code (IEC) License', category: 'license', slug: 'iec-registration', tag: 'Global Trade License', desc: 'Mandatory DGFT authorization required to import commercial goods into India or export products and IT services worldwide.', fee: 'Lifetime Govt Permit', time: '2–4 Days', featured: true },
+  { slug: 'proprietorship-setup', tag: 'Proprietorship Registration', included: 'Business registration support' },
+  { slug: 'partnership-firm-registration', tag: 'Partnership Registration', included: 'Partnership deed registration', featured: true },
+  { slug: 'llp-registration', tag: 'LLP Incorporation', included: 'LLP incorporation filing', featured: true },
+  { slug: 'private-limited-company', tag: 'Company Incorporation', included: 'Company incorporation filing', featured: true },
+  { slug: 'gst-registration', tag: 'Tax Registration', included: 'GST registration filing', featured: true },
+  { slug: 'udyam-registration', tag: 'MSME Registration', included: 'Udyam enrolment', featured: true },
+  { slug: 'startup-india-recognition', tag: 'Startup Recognition', included: 'DPIIT recognition application', featured: true },
+  { slug: 'fssai-licence', tag: 'Food Safety Licensing', included: 'FSSAI application support', featured: true },
+  { slug: 'shops-establishments', tag: 'Establishment Registration', included: 'Registration application', featured: true },
+  { slug: 'trademark-registration', tag: 'Trademark Protection', included: 'Trademark application filing', featured: true },
+  { slug: 'iec-registration', tag: 'Import Export Registration', included: 'IEC application support', featured: true },
+  { slug: 'opc-registration', tag: 'OPC Incorporation', included: 'Company incorporation filing' },
+  { slug: 'public-limited-company', tag: 'Public Limited Incorporation', included: 'Public limited company filing' },
+  { slug: 'foreign-subsidiary-incorporation', tag: 'Foreign Subsidiary', included: 'Indian subsidiary incorporation' },
+  { slug: 'section-8-company', tag: 'Non-Profit Incorporation', included: 'Section 8 incorporation filing' },
+  { slug: 'pan-tan-tds-services', tag: 'Tax Identification', included: 'PAN, TAN and TDS assistance' },
+  { slug: 'professional-tax', tag: 'Professional Tax', included: 'Enrolment assistance' },
+  { slug: 'gst-amendment', tag: 'GST Amendment', included: 'Registration amendment filing' },
+  { slug: 'epf-registration', tag: 'Provident Fund Registration', included: 'Employer registration assistance' },
+  { slug: 'esic-registration', tag: 'Employee State Insurance', included: 'Employer and employee enrolment' },
+  { slug: 'pollution-control', tag: 'Environmental Consent', included: 'Consent to Establish and Operate assistance' },
+  { slug: 'copyright-registration', tag: 'Copyright Registration', included: 'Copyright application filing' },
+  { slug: 'design-registration', tag: 'Industrial Design Protection', included: 'Design registration assistance' },
+  { slug: 'patent-filing', tag: 'Patent Filing', included: 'Drafting and filing assistance' },
+].map(card => ({ ...getServiceBySlug(card.slug), ...card }));
 
-  /* Additional Specialized Company Setup Cards */
-  { title: 'One Person Company (OPC) Registration', category: 'setup', slug: 'opc-registration', tag: 'Solo Entrepreneur Setup', desc: 'Full corporate limited liability protection tailored for solo founders and independent consultants without requiring a second director.', fee: 'Govt Registration Included', time: '10–12 Days', featured: false },
-  { title: 'Public Limited Company Incorporation', category: 'setup', slug: 'private-limited-company', tag: 'Corporate Expansion', desc: 'Comprehensive multi-shareholder corporate entity structuring required for raising public equity or pre-IPO venture financing.', fee: 'Complete Statutory Package', time: '15–20 Days', featured: false },
-  { title: 'Foreign Subsidiary Incorporation in India', category: 'setup', slug: 'private-limited-company', tag: 'FDI & Cross-Border', desc: 'End-to-end statutory setup for international corporations establishing wholly owned Indian subsidiaries under FEMA and RBI guidelines.', fee: 'FDI Compliance Included', time: '14–21 Days', featured: false },
-  { title: 'Section 8 Company Incorporation', category: 'setup', slug: 'section-8-company', tag: 'Non-Profit Setup', desc: 'Government-recognized non-profit structure ideal for charitable trusts, foundations, educational institutions, and CSR entities.', fee: 'Central License Included', time: '12–18 Days', featured: false },
-
-  /* Additional Specialized Taxation & Govt Registrations Cards */
-  { title: 'Multi-State GST Registration', category: 'registrations', slug: 'gst-registration', tag: 'Multi-State Tax Setup', desc: 'Official GST registration across multiple states enabling pan-India billing, inter-state commerce, and marketplace onboarding.', fee: 'Direct Expert Filing', time: '3–5 Days', featured: false },
-  { title: 'PAN, TAN & TDS Services', category: 'registrations', slug: 'pan-tan-tds-services', tag: 'Tax Identity Registration', desc: 'Permanent Account Number, Tax Deduction Account Number allocation, and TDS registration for compliance.', fee: 'Zero Govt Fee', time: '1–2 Days', featured: false },
-  { title: 'Professional Tax Enrolment', category: 'registrations', slug: 'professional-tax', tag: 'State Tax Registration', desc: 'Mandatory state-level employer and employee professional tax registration required for businesses hiring staff in applicable states.', fee: 'State Specific Fee', time: '2–5 Days', featured: false },
-  { title: 'GST Amendment & Additional Place of Business', category: 'registrations', slug: 'gst-amendment', tag: 'GST Update Registration', desc: 'Official amendment of GST registration for change of address, addition of business premises, or jurisdictional state transfer.', fee: 'Direct Expert Filing', time: '3–7 Days', featured: false },
-
-  /* Additional Specialized Trade Licensing Cards */
-  { title: 'EPF & ESIC Staff Registration', category: 'license', slug: 'epf-registration', tag: 'Staff & Labor Law', desc: 'Official provident fund and employee health insurance setup required as your team grows above threshold limits.', fee: 'Complete Setup & Filing', time: '5–7 Days', featured: false },
-  { title: 'ISO Certification & Quality Standards', category: 'license', slug: 'shops-establishments', tag: 'Global Accreditation', desc: 'Complete statutory audit and documentation support for ISO 9001:2015, ISO 27001, and CE quality standard certifications.', fee: 'Complete Accreditation', time: '7–12 Days', featured: false },
-  { title: 'RERA & State Regulatory Permitting', category: 'license', slug: 'shops-establishments', tag: 'Real Estate & Projects', desc: 'End-to-end RERA project registration, agent certification, and municipal land zoning clearance across major Indian jurisdictions.', fee: 'Jurisdiction Specific', time: '14–20 Days', featured: false },
-  { title: 'Pollution Control Board Consent (CTE/CTO)', category: 'license', slug: 'pollution-control', tag: 'Environmental Compliance', desc: 'State Pollution Control Board Consent to Establish (CTE) and Consent to Operate (CTO) permits for industrial units.', fee: 'State Board Filing', time: '10–15 Days', featured: false },
-
-  /* Additional Specialized Trademark & IP Cards */
-  { title: 'Trademark Objection & Hearing Defense', category: 'ip', slug: 'trademark-registration', tag: 'IP Legal Defense', desc: 'Expert legal response and hearing representation by Senior Corporate Counsel to overcome Trademark Registry examination objections.', fee: 'Transparent Pricing', time: '48 Hour Response', featured: false },
-  { title: 'Copyright & Digital Design Protection', category: 'ip', slug: 'copyright-registration', tag: 'IP Asset Shield', desc: 'Official government copyright filing to legally secure your proprietary software code, creative content, architectural plans, and brand assets.', fee: 'Govt Registry Included', time: '14–18 Days', featured: false },
-  { title: 'Patent Prior-Art Search & Filing', category: 'ip', slug: 'patent-filing', tag: 'Innovation Protection', desc: 'Comprehensive patent novelty search, provisional specification drafting, and complete Indian Patent Office representation.', fee: 'Technical Drafting Fee', time: '7–14 Days', featured: false },
+const practiceAreas = [
+  { id: 'all', label: 'All Services' },
+  { id: incorporationCategory.id, label: incorporationCategory.title },
+  { id: 'licensing', label: 'Trade & Sector Licensing', categories: ['industry-specific', 'import-export'] },
+  { id: 'labour-law', label: 'Labour Law Registrations' },
+  { id: 'intellectual-property', label: 'Trademark & IP' },
+  { id: 'registrations', label: 'Tax & Govt Registrations', categories: ['tax-registrations', 'msme-govt'] },
 ];
 
 /* ── Fiduciary FAQ Data ── */
@@ -250,9 +251,10 @@ export default function Home() {
 
   const activeHubData = heroHubTabs.find(t => t.id === activeHeroTab) || heroHubTabs[0];
   const activeOthersData = othersSubOptions.find(o => o.id === activeOthersSub) || othersSubOptions[0];
-  const filteredServices = (matrixCategory === 'all' 
-    ? servicesMatrix.filter(s => s.featured) 
-    : servicesMatrix.filter(s => s.category === matrixCategory)).slice(0, 10);
+  const activePractice = practiceAreas.find(area => area.id === matrixCategory);
+  const filteredServices = matrixCategory === 'all'
+    ? servicesMatrix.filter(service => service.featured)
+    : servicesMatrix.filter(service => (activePractice.categories || [activePractice.id]).includes(service.categoryId));
 
   return (
     <div style={{ width: '100%', background: '#07101F' }}>
@@ -493,10 +495,10 @@ export default function Home() {
 
                           {/* Sub-option service items */}
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginBottom: '1.2rem' }}>
-                            {activeOthersData.registrations.map((reg, idx) => (
+                            {activeOthersData.registrations.map(reg => (
                               <Link
-                                key={idx}
-                                to={reg.link}
+                                key={reg.slug}
+                                to={'/services/' + reg.slug}
                                 style={{
                                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                                   padding: 'clamp(0.6rem, 3vw, 0.75rem) clamp(0.75rem, 3vw, 1rem)',
@@ -524,14 +526,11 @@ export default function Home() {
                                     <Check size={12} color={isDark ? "var(--color-gold)" : "#0a2540"} />
                                   </div>
                                   <div>
-                                    <div style={{ fontSize: '0.86rem', fontWeight: 700, color: isDark ? '#ffffff' : '#111827', lineHeight: 1.3 }}>{reg.name}</div>
+                                    <div style={{ fontSize: '0.86rem', fontWeight: 700, color: isDark ? '#ffffff' : '#111827', lineHeight: 1.3 }}>{reg.title}</div>
                                     <div style={{ fontSize: '0.7rem', color: isDark ? 'rgba(255,255,255,0.5)' : '#6b7280', marginTop: '2px' }}>{reg.tag}</div>
                                   </div>
                                 </div>
-                                <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: isDark ? 'var(--color-gold)' : '#0a2540', fontFamily: 'var(--font-body)' }}>{reg.fee}</div>
-                                  <div style={{ fontSize: '0.68rem', color: isDark ? 'rgba(255,255,255,0.5)' : '#9ca3af', marginTop: '2px' }}>{reg.time}</div>
-                                </div>
+                                {reg.timeline && <div className="home-hero-registration-timeline" style={{ fontSize: '0.68rem', color: isDark ? 'rgba(255,255,255,0.5)' : '#9ca3af', marginTop: '2px' }}>{reg.timeline}</div>}
                               </Link>
                             ))}
                           </div>
@@ -575,10 +574,10 @@ export default function Home() {
 
                           {/* Normal tab service items */}
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginBottom: '1.4rem' }}>
-                            {activeHubData.registrations.map((reg, idx) => (
+                            {activeHubData.registrations.map(reg => (
                               <Link
-                                key={idx}
-                                to={reg.link}
+                                key={reg.slug}
+                                to={'/services/' + reg.slug}
                                 style={{
                                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                                   padding: 'clamp(0.6rem, 3vw, 0.8rem) clamp(0.75rem, 3vw, 1.1rem)',
@@ -606,14 +605,11 @@ export default function Home() {
                                     <Check size={13} color={isDark ? "var(--color-gold)" : "#0a2540"} />
                                   </div>
                                   <div>
-                                    <div style={{ fontSize: '0.88rem', fontWeight: 700, color: isDark ? '#ffffff' : '#111827', lineHeight: 1.3 }}>{reg.name}</div>
+                                    <div style={{ fontSize: '0.88rem', fontWeight: 700, color: isDark ? '#ffffff' : '#111827', lineHeight: 1.3 }}>{reg.title}</div>
                                     <div style={{ fontSize: '0.72rem', color: isDark ? 'rgba(255,255,255,0.55)' : '#6b7280', marginTop: '2px' }}>{reg.tag}</div>
                                   </div>
                                 </div>
-                                <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                                  <div style={{ fontSize: '0.82rem', fontWeight: 700, color: isDark ? 'var(--color-gold)' : '#0a2540', fontFamily: 'var(--font-body)' }}>{reg.fee}</div>
-                                  <div style={{ fontSize: '0.7rem', color: isDark ? 'rgba(255,255,255,0.55)' : '#9ca3af', marginTop: '2px' }}>{reg.time}</div>
-                                </div>
+                                {reg.timeline && <div className="home-hero-registration-timeline" style={{ fontSize: '0.7rem', color: isDark ? 'rgba(255,255,255,0.55)' : '#9ca3af', marginTop: '2px' }}>{reg.timeline}</div>}
                               </Link>
                             ))}
                           </div>
@@ -797,22 +793,16 @@ export default function Home() {
                 Our Practice Areas
               </span>
               <h2 style={{ fontSize: 'clamp(1.9rem, 3.8vw, 3.1rem)', fontWeight: 800, color: '#0a2540', marginTop: '0.85rem', lineHeight: 1.15, letterSpacing: '-0.03em', maxWidth: '32ch' }}>
-                Essential services across company setup, <span style={{ fontFamily: 'var(--font-editorial)', fontStyle: 'italic', fontWeight: 400, color: 'var(--color-gold-dark)' }}>taxation, and licensing.</span>
+                Comprehensive business solutions, <span style={{ fontFamily: 'var(--font-editorial)', fontStyle: 'italic', fontWeight: 400, color: 'var(--color-gold-dark)' }}>from incorporation to growth.</span>
               </h2>
               <p style={{ color: '#4b5563', fontSize: '1.05rem', marginTop: '0.75rem', maxWidth: '64ch', lineHeight: '1.65' }}>
-                Select a practice pillar to review what&apos;s included, statutory government requirements, and exact completion timelines.
+                Expert assistance across business incorporation, taxation, regulatory compliance, licensing, intellectual property and government certifications.
               </p>
             </div>
 
             {/* Service Filter Pills */}
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-              {[
-                { id: 'all', label: 'All Services' },
-                { id: 'setup', label: 'Business Establishment' },
-                { id: 'license', label: 'Trade Licensing' },
-                { id: 'ip', label: 'Trademark & IP' },
-                { id: 'registrations', label: 'Tax & Govt Registrations' },
-              ].map(cat => {
+              {practiceAreas.map(cat => {
                 const isSelected = matrixCategory === cat.id;
                 return (
                   <button
@@ -844,14 +834,14 @@ export default function Home() {
           <motion.div
             layout
             transition={{ type: 'spring', stiffness: 500, damping: 35, mass: 1 }}
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))', gap: '2rem' }}
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 270px), 1fr))', gap: '2rem' }}
           >
             <AnimatePresence mode="popLayout">
-              {filteredServices.map((service, index) => (
+              {filteredServices.map(service => (
                 <motion.div
-                  key={service.title}
+                  key={service.slug}
                   layout
-                  className={index >= 4 ? 'hidden md:flex' : 'flex'}
+                  className="flex min-w-0"
                   initial={{ opacity: 0, scale: 0.94, filter: 'blur(4px)' }}
                   animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
                   exit={{ opacity: 0, scale: 0.94, filter: 'blur(4px)' }}
@@ -889,20 +879,19 @@ export default function Home() {
                     }}
                   >
                     {/* Top Metadata Row */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', gap: '8px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', marginBottom: '1.25rem', gap: '8px' }}>
                       <span style={{
                         fontSize: '0.73rem', fontWeight: 700, letterSpacing: '0.12em',
                         textTransform: 'uppercase', color: '#0a2540',
-                        fontFamily: 'var(--font-body)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
+                        fontFamily: 'var(--font-body)', overflowWrap: 'anywhere'
                       }}>
                         {service.tag}
                       </span>
-                      <span style={{
-                        fontSize: '0.8rem', fontWeight: 600, color: '#4b5563',
-                        fontFamily: 'var(--font-body)', whiteSpace: 'nowrap', flexShrink: 0
-                      }}>
-                        {service.time}
-                      </span>
+                      {service.timeline && (
+                        <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#4b5563', fontFamily: 'var(--font-body)' }}>
+                          {service.timeline}
+                        </span>
+                      )}
                     </div>
 
                     <h3 style={{ fontSize: '1.15rem', fontWeight: 750, fontFamily: 'var(--font-heading)', color: '#111827', marginBottom: '0.75rem', letterSpacing: '-0.02em', lineHeight: '1.3' }}>
@@ -910,14 +899,14 @@ export default function Home() {
                     </h3>
 
                     <p style={{ fontSize: '0.9rem', color: '#4b5563', lineHeight: '1.6', marginBottom: '1.5rem', flexGrow: 1 }}>
-                      {service.desc}
+                      {service.shortDesc}
                     </p>
 
                     {/* Bottom Footer Row: Clean separation without wrapping */}
-                    <div style={{ borderTop: '1px solid rgba(13, 21, 39, 0.07)', paddingTop: '1.1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-                      <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ borderTop: '1px solid rgba(13, 21, 39, 0.07)', paddingTop: '1.1rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+                      <div style={{ flex: '1 1 8rem', minWidth: 0 }}>
                         <span style={{ fontSize: '0.68rem', color: '#6b7280', display: 'block', fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 600, marginBottom: '3px' }}>What&apos;s Included</span>
-                        <span style={{ fontSize: '0.86rem', fontWeight: 650, color: '#111827', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{service.fee}</span>
+                        <span style={{ fontSize: '0.86rem', fontWeight: 650, color: '#111827', display: 'block', overflowWrap: 'anywhere' }}>{service.included}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.76rem', fontWeight: 700, color: '#0a2540', letterSpacing: '0.04em', textTransform: 'uppercase', whiteSpace: 'nowrap', flexShrink: 0 }}>
                         Learn More <ArrowRight size={14} style={{ color: '#0a2540' }} />

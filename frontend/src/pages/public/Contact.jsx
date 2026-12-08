@@ -37,15 +37,45 @@ export default function Contact() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
+  const [ticketId, setTicketId] = useState('');
+  const requestIdRef = useRef(
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `req-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+  );
 
   const scrollToForm = () => {
     formRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const validateContactForm = () => {
+    const trimmedName = name.trim();
+    const trimmedPhone = phone.trim();
+    const trimmedEmail = email.trim();
+
+    if (trimmedName.length < 2) {
+      return 'Please enter your full name (at least 2 characters).';
+    }
+
+    const phoneDigits = trimmedPhone.replace(/\D/g, '');
+    if (!/^\+?[0-9\s\-().]{7,24}$/.test(trimmedPhone) || phoneDigits.length < 7 || phoneDigits.length > 15) {
+      return 'Please enter a valid mobile or WhatsApp number (7 to 15 digits, including country code if international).';
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmedEmail)) {
+      return 'Please enter a valid email address.';
+    }
+
+    return null;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name || !phone || !email) {
-      setError('Please provide your name, mobile number and email.');
+    if (loading) return;
+
+    const validationError = validateContactForm();
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
@@ -53,32 +83,45 @@ export default function Contact() {
     setError(null);
 
     const payload = {
-      name,
-      email,
-      phone,
-      company_name: company || 'Not Specified',
+      name: name.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
+      company_name: company.trim() || 'Not Specified',
       business_type: 'Not Specified',
       interested_in: [service],
       timeline: 'Standard',
-      message: `${message}\n\nPreferred Contact: ${contactMethod}`
+      message: `${message.trim()}\n\nPreferred Contact: ${contactMethod}`.trim(),
+      requestId: requestIdRef.current
     };
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
 
     try {
       const res = await fetch(getApiUrl('/api/leads'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Idempotency-Key': requestIdRef.current
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal
       });
-      const json = await res.json();
-      if (res.ok && json.success) {
+      const json = await res.json().catch(() => null);
+      if (res.ok && json && json.success) {
+        setTicketId(json.ticketId || '');
         setSuccess(true);
       } else {
-        setError(json.error || 'Failed to submit your enquiry. Please try again.');
+        setError(json?.error || 'We could not submit your enquiry right now. Please retry or reach us directly via WhatsApp or email.');
       }
     } catch (err) {
-      // Fallback success if API is not perfectly hooked up
-      setSuccess(true);
+      if (err.name === 'AbortError') {
+        setError('The request timed out while connecting to our server. Your details are preserved—please retry or contact us directly via WhatsApp or email.');
+      } else {
+        setError('Unable to reach our server right now. Your details are preserved—please retry or contact us directly via WhatsApp or email.');
+      }
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
     }
   };
@@ -237,8 +280,16 @@ export default function Contact() {
                     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                       
                       {error && (
-                        <div style={{ padding: '1rem', backgroundColor: '#FEF3F2', color: '#B42318', borderRadius: '8px', fontSize: '0.875rem', fontWeight: 500 }}>
-                          {error}
+                        <div role="alert" style={{ padding: '1rem', backgroundColor: '#FEF3F2', border: '1px solid #FECDCA', color: '#B42318', borderRadius: '8px', fontSize: '0.875rem', fontWeight: 500, lineHeight: 1.5 }}>
+                          <div>{error}</div>
+                          <div style={{ marginTop: '0.625rem', display: 'flex', flexWrap: 'wrap', gap: '0.75rem', fontSize: '0.8125rem', fontWeight: 600 }}>
+                            <a href="https://wa.me/918448803143" target="_blank" rel="noopener noreferrer" style={{ color: '#0B172A', textDecoration: 'underline' }}>
+                              Message on WhatsApp (+91 8448803143)
+                            </a>
+                            <a href="mailto:thesterlingadvisory@gmail.com" style={{ color: '#0B172A', textDecoration: 'underline' }}>
+                              Email thesterlingadvisory@gmail.com
+                            </a>
+                          </div>
                         </div>
                       )}
 

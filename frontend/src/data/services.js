@@ -1,9 +1,14 @@
+export const incorporationCategory = {
+  id: 'business-registrations',
+  title: 'Business Incorporation Services',
+  shortTitle: 'Business Incorporation',
+  description: 'End-to-end assistance with business incorporation, entity structuring, registration and initial statutory compliance.',
+};
+
 export const serviceCategories = [
   {
-    id: 'business-registrations',
-    title: 'Corporate Formations',
+    ...incorporationCategory,
     icon: 'Landmark',
-    description: 'Structural incorporation, capital allocation, and initial statutory compliance.',
     services: [
       {
         id: 'proprietorship',
@@ -67,6 +72,8 @@ export const serviceCategories = [
         timeline: '10-15 Business Days',
       },
       { id: 'opc', title: 'One Person Company (OPC)', slug: 'opc-registration', shortDesc: 'Corporate liability isolation tailored for sole proprietors.' },
+      { id: 'public-limited', title: 'Public Limited Company Incorporation', slug: 'public-limited-company', aliases: ['Public Limited', 'PLC'], shortDesc: 'Corporate entity structure for larger enterprises with seven or more members and wider equity participation.', fees: 'Government Fees: As per MCA filing & State Stamp Duty. Sterling Advisory professional fees: Request a Quote.', timeline: '15–20 Business Days (Subject to MCA & name approval)' },
+      { id: 'foreign-subsidiary', title: 'Foreign Subsidiary Incorporation in India', slug: 'foreign-subsidiary-incorporation', aliases: ['Foreign Subsidiary', 'Wholly Owned Subsidiary', 'FDI Company'], shortDesc: 'Indian subsidiary incorporation for foreign parent companies, subject to applicable MCA, FDI and FEMA requirements.', fees: 'Government Fees: As per MCA filing & State Stamp Duty. Sterling Advisory professional fees: Request a Quote.', timeline: 'Based on applicable requirements (Subject to apostille & MCA review)' },
       { id: 'section-8', title: 'Section 8 Company Incorporation', slug: 'section-8-company', shortDesc: 'Statutory non-profit organization structure.' },
       { id: 'trust', title: 'Trust Deed Registration', slug: 'trust-registration', shortDesc: 'Fiduciary trust structuring for private and charitable estates.' },
       { id: 'society', title: 'Society Incorporation', slug: 'society-registration', shortDesc: 'State-level registered society framework.' },
@@ -102,25 +109,23 @@ export const serviceCategories = [
         id: 'epf',
         title: 'EPF Registration & Governance',
         slug: 'epf-registration',
-        shortDesc: 'Employee Provident Fund statutory registration for organizations with 20+ headcount.',
-        documents: ['PAN of Business', 'Certificate of Incorporation', 'Crossed Cancelled Cheque', 'Premises Proof', 'Digital Signature (DSC) of Director/Partner'],
-        fees: 'Government Fees: As per actuals (Shram Suvidha Portal).',
+        shortDesc: 'EPFO establishment registration, employee enrolment and monthly provident fund compliance.',
+        fees: 'Government Fees: As per portal (Statutory contributions & admin charges apply monthly).',
         timeline: '3-5 Business Days',
       },
       {
         id: 'esic',
         title: 'ESIC Enrolment & Compliance',
         slug: 'esic-registration',
-        shortDesc: 'Employee State Insurance medical benefits registration (Mandatory at 10+ headcount).',
-        documents: ['PAN Card of Entity', 'Registration Certificate', 'Employee Roster & Wage Data', 'Cancelled Cheque', 'Premises Proof'],
-        fees: 'Government Fees: As per actuals (Shram Suvidha Portal).',
+        shortDesc: 'ESI establishment and employee enrolment for eligible employers, with ongoing contribution support.',
+        fees: 'Government Fees: As per portal (Statutory monthly contributions apply).',
         timeline: '3-5 Business Days',
       },
       { id: 'lin', title: 'Labour Identification Number (LIN)', slug: 'lin-registration', shortDesc: 'Unified national labour identification number registration for businesses covered under labour laws.' },
-      { id: 'clra', title: 'CLRA Contract Labour Registration', slug: 'clra-registration', shortDesc: 'Principal employer and contractor registration under the Contract Labour (Regulation & Abolition) Act.' },
+      { id: 'clra', title: 'Contract Labour Registration & Licensing', slug: 'clra-registration', aliases: ['CLRA', 'Contract Labour (Regulation and Abolition) Act'], shortDesc: 'Principal employer registration and contractor licensing under the OSH Code and applicable jurisdiction rules.', fees: 'Government Fees: Based on worker headcount & applicable jurisdiction. Sterling Advisory fees: Request a Quote.', timeline: 'Based on applicable requirements' },
       { id: 'shops-est', title: 'Shops & Establishments License', slug: 'shops-establishments', shortDesc: 'Mandatory municipal operating permit for commercial premises.' },
       { id: 'trade-license', title: 'Municipal Trade License', slug: 'trade-licence', shortDesc: 'Local civic authorization for commercial operations.' },
-      { id: 'factory-license', title: 'Industrial Factory License', slug: 'factory-licence', shortDesc: 'Statutory manufacturing and safety permit under Factories Act.' },
+      { id: 'factory-license', title: 'Industrial Factory Licence', slug: 'factory-licence', aliases: ['Industrial Factory License'], shortDesc: 'Factory plan approval, registration and licensing under the OSH Code and applicable jurisdiction rules.', fees: 'Government Fees: Based on worker strength, power & jurisdiction. Sterling Advisory fees: Request a Quote.', timeline: 'Based on applicable requirements' },
     ]
   },
   {
@@ -159,9 +164,9 @@ export const serviceCategories = [
         timeline: '1-2 Business Days',
       },
       { id: 'gem', title: 'GeM Seller Accreditation', slug: 'gem-registration', shortDesc: 'Government e-Marketplace procurement portal registration.' },
-      { id: 'nsic', title: 'NSIC Enrolment', slug: 'nsic-registration', shortDesc: 'National Small Industries Corporation government purchase registration.' },
+      { id: 'nsic', title: 'NSIC Enrolment', slug: 'nsic-registration', aliases: ['SPRS', 'Single Point Registration Scheme'], shortDesc: 'Single Point Registration Scheme (SPRS) enlistment for eligible Micro and Small Enterprises.', fees: 'Government Fees: Turnover-based (₹3,000–₹5,000 + GST up to ₹1 Cr; inspection extra at actuals). Sterling Advisory fees: Request a Quote.', timeline: 'Based on applicable requirements (Subject to inspection)' },
       { id: 'startup-india', title: 'Startup India (DPIIT) Recognition', slug: 'startup-india-recognition', shortDesc: 'Accreditation for Section 80-IAC tax holiday and angel tax exemptions.' },
-      { id: 'zed', title: 'ZED Certification Support', slug: 'zed-certification', shortDesc: 'Zero Defect Zero Effect manufacturing quality accreditation.' },
+      { id: 'zed', title: 'ZED Certification Support', slug: 'zed-certification', aliases: ['MSME Sustainable ZED', 'Zero Defect Zero Effect'], shortDesc: 'Ministry of MSME Zero Defect Zero Effect quality and sustainability certification across Bronze, Silver and Gold tiers.', fees: 'Government Cost: ₹8,000 (Bronze), ₹32,000 (Silver), ₹72,000 (Gold) before MSME subsidies. Sterling Advisory fees: Request a Quote.', timeline: 'Based on applicable requirements (Varies by tier)' },
     ]
   },
   {
@@ -202,7 +207,7 @@ export const serviceCategories = [
         timeline: '2-4 Business Days',
       },
       { id: 'dgft', title: 'DGFT Export Incentive Authorizations', slug: 'dgft-authorizations', shortDesc: 'Strategic structuring under RoDTEP and Advance Authorization schemes.' },
-      { id: 'rcmc', title: 'Export Promotion Council RCMC', slug: 'rcmc-registration', shortDesc: 'Registration-cum-Membership Certificate for customs duty benefits.' },
+      { id: 'rcmc', title: 'Export Promotion Council RCMC', slug: 'rcmc-registration', aliases: ['RCMC', 'e-RCMC', 'Registration-Cum-Membership Certificate'], shortDesc: 'Registration-Cum-Membership Certificate via DGFT e-RCMC for eligible exporters under the Foreign Trade Policy.', fees: 'Council Fees: As per applicable council fee schedule on DGFT e-RCMC. Sterling Advisory fees: Request a Quote.', timeline: 'Based on applicable requirements' },
       { id: 'ad-code', title: 'Authorized Dealer (AD) Code Registration', slug: 'ad-code', shortDesc: 'Port-specific banking code registration for customs clearance.' },
       { id: 'icegate', title: 'Customs ICEGATE Enrolment', slug: 'icegate-registration', shortDesc: 'Electronic filing portal setup for import/export documentation.' },
     ]
@@ -225,7 +230,7 @@ export function getServiceBySlug(slug) {
   for (const category of serviceCategories) {
     const service = category.services.find(s => s.slug === slug);
     if (service) {
-      return { ...service, category: category.title, categoryIcon: category.icon };
+      return { ...service, categoryId: category.id, category: category.title, categoryIcon: category.icon };
     }
   }
   return null;

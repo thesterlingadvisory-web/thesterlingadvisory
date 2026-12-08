@@ -1,8 +1,16 @@
 const express = require('express');
 const router = express.Router();
 const { GoogleGenerativeAI } = require('@google/generative-ai');
+const { createRateLimiter } = require('../middleware/rateLimitMiddleware');
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+const chatLimiter = createRateLimiter({
+  windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
+  max: Number(process.env.CHAT_RATE_LIMIT_MAX) || 20,
+  keyPrefix: 'ai-chat',
+  message: 'Too many AI advisor messages. Please wait a few minutes or book a direct consultation.'
+});
+
+const genAI = process.env.GEMINI_API_KEY ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY) : null;
 
 const SYSTEM_INSTRUCTION = `
 You are the Senior Virtual Advisor for The Sterling Advisory, a premium, high-end corporate consulting and legal compliance firm in India.
@@ -16,12 +24,15 @@ CRITICAL RULES:
 5. If someone asks for a price, state that "Our fees are fixed-package based with no hidden hourly charges. Please contact our advisory desk for a custom quote based on your exact corporate structure."
 `;
 
-router.post('/', async (req, res) => {
+router.post('/', chatLimiter, async (req, res) => {
   try {
     const { history, message } = req.body;
 
-    if (!message) {
+    if (!message || typeof message !== 'string' || !message.trim()) {
       return res.status(400).json({ error: 'Message is required' });
+    }
+    if (message.length > 2000) {
+      return res.status(400).json({ error: 'Message exceeds maximum allowed length (2000 characters).' });
     }
 
     // Fast-path for simple greetings to provide a literally 0ms response
@@ -38,6 +49,10 @@ router.post('/', async (req, res) => {
       res.write(`data: ${JSON.stringify({ text: cannedResponse })}\n\n`);
       res.write('data: [DONE]\n\n');
       return res.end();
+    }
+
+    if (!genAI) {
+      return res.status(503).json({ error: 'AI Advisor service is currently unavailable. Please contact our team directly.' });
     }
 
     const model = genAI.getGenerativeModel({
@@ -67,7 +82,7 @@ router.post('/', async (req, res) => {
     res.end();
 
   } catch (error) {
-    console.error('Gemini API Error:', error);
+    console.error('Gemini API Error:', error?.message || 'Unknown error');
     if (!res.headersSent) {
       res.status(500).json({ error: 'Failed to process your request. Please try again later.' });
     } else {

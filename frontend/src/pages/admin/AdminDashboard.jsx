@@ -6,31 +6,45 @@ import {
   Save, RefreshCw, Briefcase, Calendar, ShieldCheck, Sparkles, MoreVertical
 } from 'lucide-react';
 import { getApiUrl } from '../../utils/api';
+import { supabase } from '../../utils/supabase';
 
 export default function AdminDashboard() {
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [authError, setAuthError] = useState('');
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [selectedLead, setSelectedLead] = useState(null);
   const [editingNotes, setEditingNotes] = useState('');
   const [savingNotes, setSavingNotes] = useState(false);
 
+  const getAccessToken = async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    return session?.access_token || null;
+  };
+
   const fetchLeads = async () => {
     setLoading(true);
+    setAuthError('');
     try {
-      const token = localStorage.getItem('supabase_admin_token') || 'executive-passcode-auth';
+      const token = await getAccessToken();
+      if (!token) {
+        setLeads([]);
+        setAuthError('Your administrator session has expired. Please sign in again.');
+        return;
+      }
       const res = await fetch(getApiUrl('/api/leads'), {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const json = await res.json();
-      if (json && json.success) {
+      if (res.ok && json && json.success) {
         setLeads(json.data || []);
       } else {
         setLeads([]);
+        setAuthError(json?.error || 'Unable to load leads.');
       }
     } catch (err) {
-      console.warn('Backend reach error:', err.message);
+      setAuthError('Unable to reach the backend service.');
       setLeads([]);
     } finally {
       setLoading(false);
@@ -48,8 +62,12 @@ export default function AdminDashboard() {
     }
 
     try {
-      const token = localStorage.getItem('supabase_admin_token') || 'executive-passcode-auth';
-      await fetch(getApiUrl(`/api/leads/${leadId}`), {
+      const token = await getAccessToken();
+      if (!token) {
+        setAuthError('Your administrator session has expired. Please sign in again.');
+        return;
+      }
+      const res = await fetch(getApiUrl(`/api/leads/${leadId}`), {
         method: 'PATCH',
         headers: { 
           'Content-Type': 'application/json',
@@ -57,8 +75,12 @@ export default function AdminDashboard() {
         },
         body: JSON.stringify({ status: newStatus })
       });
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        setAuthError(json.error || 'Failed to update lead status.');
+      }
     } catch (e) {
-      console.warn('Status patch update error:', e.message);
+      setAuthError('Network error while updating lead status.');
     }
   };
 
@@ -70,8 +92,12 @@ export default function AdminDashboard() {
     setSelectedLead(updatedLead);
 
     try {
-      const token = localStorage.getItem('supabase_admin_token') || 'executive-passcode-auth';
-      await fetch(getApiUrl(`/api/leads/${selectedLead.id}`), {
+      const token = await getAccessToken();
+      if (!token) {
+        setAuthError('Your administrator session has expired. Please sign in again.');
+        return;
+      }
+      const res = await fetch(getApiUrl(`/api/leads/${selectedLead.id}`), {
         method: 'PATCH',
         headers: { 
           'Content-Type': 'application/json',
@@ -79,8 +105,12 @@ export default function AdminDashboard() {
         },
         body: JSON.stringify({ notes: editingNotes })
       });
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        setAuthError(json.error || 'Failed to save counsel notes.');
+      }
     } catch (e) {
-      console.warn('Notes patch update error:', e.message);
+      setAuthError('Network error while saving counsel notes.');
     } finally {
       setSavingNotes(false);
     }
@@ -160,6 +190,19 @@ export default function AdminDashboard() {
           <span>Sync Feed</span>
         </button>
       </div>
+
+      {/* ── Error Banner ── */}
+      {authError && (
+        <div style={{
+          marginBottom: '1.5rem', padding: '1rem 1.25rem',
+          background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: '12px',
+          color: '#B91C1C', fontSize: '0.9rem', fontWeight: 600,
+          display: 'flex', alignItems: 'center', gap: '10px'
+        }}>
+          <AlertCircle size={18} style={{ flexShrink: 0 }} />
+          <span>{authError}</span>
+        </div>
+      )}
 
       {/* ── Stats Matrix ── */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem', marginBottom: '2.5rem' }}>

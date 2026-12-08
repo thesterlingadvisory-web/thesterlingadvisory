@@ -5,15 +5,18 @@ import { motion, AnimatePresence } from 'framer-motion';
 import ChatWidget from '../ui/ChatWidget';
 import { useTheme } from '../../utils/ThemeContext';
 import ServiceSearchBar from '../ui/ServiceSearchBar';
+import { incorporationCategory } from '../../data/services';
 
 const megaMenuCategories = [
   {
     id: 'incorporation',
-    title: 'Business Establishment',
-    shortTitle: 'Business Establishment',
-    desc: 'Foundational entity setup and legal architecture for high-growth ventures and enterprises across India.',
+    title: incorporationCategory.title,
+    shortTitle: incorporationCategory.shortTitle,
+    desc: incorporationCategory.description,
     items: [
       { label: 'Private Limited Company (Pvt Ltd)', href: '/services/private-limited-company', badge: 'Popular' },
+      { label: 'Public Limited Company', href: '/services/public-limited-company' },
+      { label: 'Foreign Subsidiary in India', href: '/services/foreign-subsidiary-incorporation' },
       { label: 'Limited Liability Partnership (LLP)', href: '/services/llp-registration' },
       { label: 'One Person Company (OPC)', href: '/services/opc-registration' },
       { label: 'Section 8 NGO / Foundation Setup', href: '/services/section-8-company' },
@@ -32,8 +35,19 @@ const megaMenuCategories = [
       { label: 'GST Amendment & Transfer', href: '/services/gst-amendment' },
       { label: 'PAN, TAN & TDS Services', href: '/services/pan-tan-tds-services' },
       { label: 'Professional Tax Enrolment', href: '/services/professional-tax' },
-      { label: 'EPF Registration & Governance', href: '/services/epf-registration' },
     ]
+  },
+  {
+    id: 'labour-law',
+    title: 'Labour Law Registrations',
+    shortTitle: 'Labour Law',
+    desc: 'Employer registration, employee enrolment and workforce compliance.',
+    items: [
+      { label: 'EPF Registration & Governance', href: '/services/epf-registration' },
+      { label: 'ESIC Enrolment & Compliance', href: '/services/esic-registration' },
+      { label: 'Contract Labour Registration & Licensing', href: '/services/clra-registration' },
+      { label: 'Industrial Factory Licence', href: '/services/factory-licence' },
+    ],
   },
   {
     id: 'secretarial-ip',
@@ -159,7 +173,11 @@ export default function PublicLayout() {
               onMouseEnter={() => setIsServicesOpen(true)}
               onMouseLeave={() => setIsServicesOpen(false)}
             >
-              <button style={{
+              <button
+                onClick={() => setIsServicesOpen(true)}
+                onKeyDown={event => { if (event.key === 'Escape') setIsServicesOpen(false); }}
+                aria-expanded={isServicesOpen}
+                style={{
                 display: 'flex', alignItems: 'center', gap: '6px',
                 padding: '0.5rem 0',
                 fontSize: '0.875rem', fontWeight: 500, letterSpacing: '0',
@@ -186,7 +204,8 @@ export default function PublicLayout() {
                       top: isScrolled ? '68px' : '80px',
                       left: 0,
                       right: 0,
-                      width: '100vw',
+                      maxHeight: 'calc(100dvh - 80px)',
+                      overflowY: 'auto',
                       background: uiTheme === 'dark' ? 'rgba(9,15,29,0.97)' : 'hsl(var(--background)/0.97)',
                       backdropFilter: 'blur(28px) saturate(180%)',
                       WebkitBackdropFilter: 'blur(28px) saturate(180%)',
@@ -198,7 +217,7 @@ export default function PublicLayout() {
                     }}
                   >
                     <div style={{ maxWidth: '88rem', margin: '0 auto', padding: '0 clamp(1rem, 5vw, 2rem)' }}>
-                      <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr 300px', gap: '3rem', alignItems: 'start' }}>
+                      <div className="services-mega-grid" style={{ display: 'grid', alignItems: 'start' }}>
                         
                         {/* Column 1: Mega Sidebar Categories (Exact to Deloitte tabs) */}
                         <div style={{ borderRight: '1px solid rgba(255,255,255,0.1)', paddingRight: '1.5rem', display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -505,7 +524,7 @@ export default function PublicLayout() {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '0 1rem 1rem', background: 'rgba(0,0,0,0.2)' }}>
                       <Link onClick={() => setIsMobileMenuOpen(false)} to="/services" style={{ padding: '0.5rem 0', color: 'var(--color-gold)', fontSize: '0.9rem', fontWeight: 600, textDecoration: 'none', borderBottom: '1px solid rgba(255,255,255,0.05)', marginBottom: '4px' }}>View All Services →</Link>
                       {[
-                        { label: 'Company & Business Setup', href: '/services?category=business-registrations' },
+                        { label: incorporationCategory.title, href: '/services?category=' + incorporationCategory.id },
                         { label: 'GST & Tax', href: '/services?category=tax-registrations' },
                         { label: 'Trademark & IP', href: '/services?category=intellectual-property' },
                         { label: 'Labour & Employment', href: '/services?category=labour-law' },
@@ -575,20 +594,6 @@ export default function PublicLayout() {
               <p style={{ fontSize: '0.875rem', color: 'var(--color-text-light)', lineHeight: '1.6', maxWidth: '280px' }}>
                 Professional Senior Advisory & Legal counsel tailored for scaling Indian businesses. Reliable corporate compliance handled smoothly with zero paperwork hassle.
               </p>
-              <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem' }}>
-                {['LinkedIn', 'Twitter'].map(s => (
-                  <a key={s} href="#" style={{
-                    padding: '0.4rem 0.75rem',
-                    border: '1px solid rgba(255,255,255,0.12)',
-                    borderRadius: 'var(--radius-sm)',
-                    color: 'rgba(255,255,255,0.7)', fontSize: '0.75rem', fontWeight: 500,
-                    transition: 'border-color 160ms ease, color 160ms ease',
-                  }}
-                    onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--color-gold)'; e.currentTarget.style.color = 'var(--color-gold)'; }}
-                    onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.12)'; e.currentTarget.style.color = 'rgba(255,255,255,0.7)'; }}
-                  >{s}</a>
-                ))}
-              </div>
             </div>
 
             {/* Services */}
@@ -604,7 +609,7 @@ export default function PublicLayout() {
               </h4>
               <ul className={`md:flex ${openFooterAccordion === 'services' ? 'flex' : 'hidden'}`} style={{ listStyle: 'none', padding: 0, margin: 0, flexDirection: 'column', gap: '0.625rem' }}>
                 {[
-                  { label: 'Company & Business Setup', href: '/services?category=business-registrations' },
+                  { label: incorporationCategory.title, href: '/services?category=' + incorporationCategory.id },
                   { label: 'GST & Tax Compliance', href: '/services?category=tax-registrations' },
                   { label: 'Trademark & IP Protection', href: '/services?category=intellectual-property' },
                   { label: 'Labour & Employment Law', href: '/services?category=labour-law' },
@@ -639,7 +644,7 @@ export default function PublicLayout() {
                   { label: 'Brand & Trademark Filing', href: '/services/trademark-registration' },
                   { label: 'Limited Liability Partnership', href: '/services/llp-registration' },
                   { label: 'FSSAI Food Licensing', href: '/services/fssai-licence' },
-                  { label: 'Annual ROC Compliance', href: '/services/annual-compliance' },
+                  { label: 'Udyam (MSME) Enrolment', href: '/services/udyam-registration' },
                 ].map(link => (
                   <li key={link.href}>
                     <Link to={link.href} style={{ fontSize: '0.875rem', color: 'var(--color-text-light)', transition: 'color 150ms ease' }}
@@ -699,14 +704,6 @@ export default function PublicLayout() {
             <p style={{ fontSize: '0.8125rem', color: 'var(--color-text-light)' }}>
               © {new Date().getFullYear()} Sterling Advisory. All rights reserved.
             </p>
-            <div style={{ display: 'flex', gap: '1.5rem' }}>
-              {['Privacy Policy', 'Terms of Service', 'Disclaimer'].map(t => (
-                <Link key={t} to="#" style={{ fontSize: '0.8125rem', color: 'var(--color-text-light)', transition: 'color 150ms ease' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#ffffff'}
-                  onMouseLeave={e => e.currentTarget.style.color = 'var(--color-text-light)'}
-                >{t}</Link>
-              ))}
-            </div>
           </div>
         </div>
       </footer>

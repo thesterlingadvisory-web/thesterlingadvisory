@@ -23,6 +23,7 @@ export default function ServiceSearchBar({ isMobile = false, onCloseMobile }) {
           title: s.title,
           slug: s.slug,
           shortDesc: s.shortDesc || '',
+          aliases: s.aliases || [],
           category: cat.title,
           categoryIcon: cat.icon || 'Building2',
         });
@@ -48,6 +49,7 @@ export default function ServiceSearchBar({ isMobile = false, onCloseMobile }) {
 
       // Tier 2: Title contains query anywhere
       if (title.includes(q)) return 2;
+      if (service.aliases.some(alias => alias.toLowerCase().includes(q))) return 2;
 
       // Tier 3: Category or Slug starts with query
       if (service.category.toLowerCase().startsWith(q) || service.slug.toLowerCase().startsWith(q)) return 3;

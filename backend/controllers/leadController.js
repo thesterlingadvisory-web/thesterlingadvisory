@@ -1,8 +1,12 @@
 const fs = require('fs');
 const path = require('path');
+const Joi = require('joi');
 const { createClient } = require('@supabase/supabase-js');
 
 const leadsFilePath = path.join(__dirname, '../data/leads.json');
+const recentSubmissions = new Map();
+const DUPLICATE_WINDOW_MS = 60 * 1000;
+const ALLOWED_STATUSES = ['NEW', 'CONTACTED', 'IN_PROGRESS', 'CONVERTED', 'CLOSED'];
 
 // Initialize Supabase if keys exist
 let supabase = null;
@@ -13,6 +17,39 @@ if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     console.error('Supabase client init failed:', err.message);
   }
 }
+
+const createLeadSchema = Joi.object({
+  name: Joi.string().trim().min(2).max(120).required().messages({
+    'string.empty': 'Please enter your full name.',
+    'string.min': 'Name must be at least 2 characters.'
+  }),
+  email: Joi.string().trim().email({ tlds: { allow: false } }).max(254).required().messages({
+    'string.empty': 'Please enter your email address.',
+    'string.email': 'Please enter a valid email address.'
+  }),
+  phone: Joi.string().trim().max(24).allow('', null).custom((value, helpers) => {
+    if (!value) return value;
+    const digits = value.replace(/\D/g, '');
+    if (!/^\+?[0-9\s\-().]{7,24}$/.test(value) || digits.length < 7 || digits.length > 15) {
+      return helpers.message('Please enter a valid phone or WhatsApp number (7 to 15 digits).');
+    }
+    return value;
+  }),
+  company_name: Joi.string().trim().max(150).allow('', null),
+  business_type: Joi.string().trim().max(100).allow('', null),
+  interested_in: Joi.alternatives().try(
+    Joi.array().items(Joi.string().trim().max(120)).max(10),
+    Joi.string().trim().max(250)
+  ).optional(),
+  timeline: Joi.string().trim().max(100).allow('', null),
+  message: Joi.string().trim().max(3000).allow('', null),
+  requestId: Joi.string().trim().max(128).allow('', null)
+});
+
+const updateLeadSchema = Joi.object({
+  status: Joi.string().valid(...ALLOWED_STATUSES).optional(),
+  notes: Joi.string().trim().max(5000).allow('', null).optional()
+}).min(1);
 
 // Helper: read leads from file
 function readLeadsFile() {
@@ -30,174 +67,279 @@ function readLeadsFile() {
 
 // Helper: write leads to file
 function writeLeadsFile(leads) {
-  try {
-    const dir = path.dirname(leadsFilePath);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    fs.writeFileSync(leadsFilePath, JSON.stringify(leads, null, 2), 'utf8');
-  } catch (err) {
-    console.error('Error writing leads.json:', err.message);
+  const dir = path.dirname(leadsFilePath);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
   }
+  fs.writeFileSync(leadsFilePath, JSON.stringify(leads, null, 2), 'utf8');
 }
 
-// @desc    Get all leads
+function isDuplicateSubmission(email, message) {
+  const now = Date.now();
+  for (const [key, timestamp] of recentSubmissions.entries()) {
+    if (now - timestamp > DUPLICATE_WINDOW_MS) {
+      recentSubmissions.delete(key);
+    }
+  }
+  const dedupeKey = `${email.toLowerCase()}::${(message || '').slice(0, 200)}`;
+  const lastSeen = recentSubmissions.get(dedupeKey);
+  if (lastSeen && now - lastSeen < DUPLICATE_WINDOW_MS) {
+    return true;
+  }
+  recentSubmissions.set(dedupeKey, now);
+  return false;
+}
+
+// @desc    Get all leads (Supabase authoritative)
 // @route   GET /api/leads
 exports.getLeads = async (req, res) => {
   try {
-    // Check local storage first (plus optional sync with supabase)
-    let leads = readLeadsFile();
-
     if (supabase) {
-      try {
-        const { data: dbLeads, error } = await supabase
-          .from('leads')
-          .select('*')
-          .order('created_at', { ascending: false });
-          
-        if (!error && dbLeads && dbLeads.length > 0) {
-          // Merge or prefer local if local has newer ticket formatting
-          // For stability, return combined unique list sorted by date
-          const localIds = new Set(leads.map(l => l.id));
-          dbLeads.forEach(dl => {
-            if (!localIds.has(dl.id)) {
-              leads.push({
-                id: dl.id,
-                name: dl.name,
-                email: dl.email,
-                phone: dl.phone,
-                company_name: dl.company_name,
-                business_type: dl.interested_in?.split(' | ')[0] || 'General Inquiry',
-                interested_in: dl.interested_in?.split(' | ') || ['General Consultation'],
-                timeline: 'Standard (1-2 weeks)',
-                message: dl.message,
-                status: dl.status || 'NEW',
-                created_at: dl.created_at,
-                notes: ''
-              });
-            }
-          });
-        }
-      } catch (e) {
-        // Fallback silently to local file
+      const { data: dbLeads, error } = await supabase
+        .from('leads')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Supabase getLeads error:', error.message);
+        return res.status(500).json({ success: false, error: 'Failed to retrieve leads from database.' });
       }
+
+      const normalized = (dbLeads || []).map((dl) => ({
+        id: dl.id,
+        name: dl.name,
+        email: dl.email,
+        phone: dl.phone,
+        company_name: dl.company_name,
+        business_type: dl.business_type || dl.interested_in?.split(' | ')[0] || 'General Inquiry',
+        interested_in: Array.isArray(dl.interested_in)
+          ? dl.interested_in
+          : (dl.interested_in ? dl.interested_in.split(',').map(s => s.trim()).filter(Boolean) : ['General Consultation']),
+        timeline: dl.timeline || 'Standard',
+        message: dl.message,
+        status: dl.status || 'NEW',
+        created_at: dl.created_at,
+        notes: dl.notes || ''
+      }));
+
+      return res.status(200).json({ success: true, count: normalized.length, data: normalized });
     }
 
-    // Sort newest first
-    leads.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    if (process.env.ALLOW_LOCAL_LEADS_FALLBACK === 'true') {
+      const leads = readLeadsFile();
+      leads.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      return res.status(200).json({ success: true, count: leads.length, data: leads });
+    }
 
-    res.status(200).json({ success: true, count: leads.length, data: leads });
+    return res.status(503).json({ success: false, error: 'Lead database is not configured.' });
   } catch (error) {
-    console.error('getLeads error:', error);
-    res.status(500).json({ success: false, error: 'Server Error while fetching leads' });
+    console.error('getLeads error:', error.message);
+    return res.status(500).json({ success: false, error: 'Server Error while fetching leads' });
   }
 };
 
-// @desc    Create a new consultation lead
+// @desc    Create a new consultation lead (Supabase authoritative + idempotent retry)
 // @route   POST /api/leads
 exports.createLead = async (req, res) => {
   try {
+    const { error: validationError, value } = createLeadSchema.validate(req.body, {
+      abortEarly: true,
+      stripUnknown: true
+    });
+
+    if (validationError) {
+      return res.status(400).json({ success: false, error: validationError.details[0].message });
+    }
+
     const {
       name,
       email,
       phone,
-      company_name = '',
+      company_name,
       business_type = 'General Business',
       interested_in = [],
       timeline = 'Exploring',
-      message = ''
-    } = req.body;
+      message = '',
+      requestId
+    } = value;
 
-    if (!name || !email) {
-      return res.status(400).json({ success: false, error: 'Please provide at least a name and email' });
-    }
+    const idempotencyKey = (req.headers['x-idempotency-key'] || requestId || '').toString().trim().slice(0, 128) || null;
 
-    const ticketId = `ST-ADV-${Math.floor(1000 + Math.random() * 9000)}`;
-    const newLead = {
-      id: ticketId,
+    const normalizedInterests = Array.isArray(interested_in)
+      ? interested_in.filter(Boolean)
+      : (interested_in ? [interested_in] : []);
+
+    const newLeadRecord = {
       name,
-      email,
+      email: email.toLowerCase(),
       phone: phone || 'Not Provided',
       company_name: company_name || 'Individual / Setup',
-      business_type,
-      interested_in: Array.isArray(interested_in) ? interested_in : [interested_in],
-      timeline,
-      message,
+      business_type: business_type || 'General Business',
+      interested_in: normalizedInterests.join(', '),
+      timeline: timeline || 'Exploring',
+      message: message || '',
+      notes: '',
+      request_id: idempotencyKey,
       status: 'NEW',
-      created_at: new Date().toISOString(),
-      notes: ''
+      created_at: new Date().toISOString()
     };
 
-    // Save to local file
-    const leads = readLeadsFile();
-    leads.unshift(newLead);
-    writeLeadsFile(leads);
-
-    // Save to Supabase (non-blocking attempt)
     if (supabase) {
-      try {
-        await supabase.from('leads').insert([{
-          name: newLead.name,
-          email: newLead.email,
-          phone: newLead.phone,
-          company_name: newLead.company_name,
-          interested_in: `${newLead.business_type} | ${newLead.interested_in.join(', ')} | Timeline: ${newLead.timeline}`,
-          message: newLead.message,
-          status: newLead.status,
-          created_at: newLead.created_at
-        }]);
-      } catch (err) {
-        console.warn('Supabase lead insert notice:', err.message);
+      // Idempotent retry check: if same request_id already persisted, return existing ticket
+      if (idempotencyKey) {
+        const { data: existingLead, error: lookupError } = await supabase
+          .from('leads')
+          .select('id')
+          .eq('request_id', idempotencyKey)
+          .maybeSingle();
+
+        if (!lookupError && existingLead) {
+          return res.status(200).json({
+            success: true,
+            message: 'Consultation request already recorded.',
+            ticketId: existingLead.id,
+            idempotent: true
+          });
+        }
       }
+
+      if (isDuplicateSubmission(email, message)) {
+        return res.status(429).json({
+          success: false,
+          error: 'Your enquiry was just received. Please wait a moment before submitting again.'
+        });
+      }
+
+      const { data: insertedLead, error: insertError } = await supabase
+        .from('leads')
+        .insert([newLeadRecord])
+        .select('id')
+        .single();
+
+      if (insertError || !insertedLead) {
+        console.error('Supabase lead insert failed:', insertError?.message || 'No row returned');
+        return res.status(500).json({
+          success: false,
+          error: 'Unable to save your enquiry right now. Please retry or contact us via WhatsApp or email.'
+        });
+      }
+
+      return res.status(201).json({
+        success: true,
+        message: 'Consultation request booked successfully.',
+        ticketId: insertedLead.id
+      });
     }
 
-    res.status(201).json({
-      success: true,
-      message: 'Consultation request booked successfully.',
-      ticketId: newLead.id,
-      data: newLead
+    if (process.env.ALLOW_LOCAL_LEADS_FALLBACK === 'true') {
+      const leads = readLeadsFile();
+      if (idempotencyKey) {
+        const existingLocal = leads.find((l) => l.request_id === idempotencyKey);
+        if (existingLocal) {
+          return res.status(200).json({
+            success: true,
+            message: 'Consultation request already recorded.',
+            ticketId: existingLocal.id,
+            idempotent: true
+          });
+        }
+      }
+
+      if (isDuplicateSubmission(email, message)) {
+        return res.status(429).json({
+          success: false,
+          error: 'Your enquiry was just received. Please wait a moment before submitting again.'
+        });
+      }
+
+      const ticketId = `ST-ADV-${Math.floor(1000 + Math.random() * 9000)}`;
+      const localLead = {
+        id: ticketId,
+        ...newLeadRecord,
+        interested_in: normalizedInterests
+      };
+      leads.unshift(localLead);
+      writeLeadsFile(leads);
+
+      return res.status(201).json({
+        success: true,
+        message: 'Consultation request booked successfully.',
+        ticketId
+      });
+    }
+
+    return res.status(503).json({
+      success: false,
+      error: 'Lead database is not configured. Please contact us via WhatsApp or email.'
     });
   } catch (error) {
-    console.error('createLead error:', error);
-    res.status(500).json({ success: false, error: 'Server Error while submitting consultation' });
+    console.error('createLead error:', error.message);
+    return res.status(500).json({ success: false, error: 'Server Error while submitting consultation' });
   }
 };
 
-// @desc    Update lead status & notes
+// @desc    Update lead status & notes (Supabase authoritative)
 // @route   PATCH /api/leads/:id
 exports.updateLead = async (req, res) => {
   try {
     const { id } = req.params;
-    const { status, notes } = req.body;
-
-    let leads = readLeadsFile();
-    const leadIndex = leads.findIndex(l => l.id === id);
-
-    if (leadIndex === -1) {
-      return res.status(404).json({ success: false, error: `No lead found with id ${id}` });
-    }
-
-    if (status !== undefined) leads[leadIndex].status = status;
-    if (notes !== undefined) leads[leadIndex].notes = notes;
-
-    writeLeadsFile(leads);
-
-    // Also attempt update in Supabase if id matches UUID or stored
-    if (supabase && id.length > 15) {
-      try {
-        const updates = {};
-        if (status !== undefined) updates.status = status;
-        await supabase.from('leads').update(updates).eq('id', id);
-      } catch (err) {}
-    }
-
-    res.status(200).json({
-      success: true,
-      message: 'Lead updated successfully',
-      data: leads[leadIndex]
+    const { error: validationError, value } = updateLeadSchema.validate(req.body, {
+      abortEarly: true,
+      stripUnknown: true
     });
+
+    if (validationError) {
+      return res.status(400).json({ success: false, error: validationError.details[0].message });
+    }
+
+    const { status, notes } = value;
+
+    if (supabase) {
+      const updates = {};
+      if (status !== undefined) updates.status = status;
+      if (notes !== undefined) updates.notes = notes;
+
+      const { data: updatedRow, error: updateError } = await supabase
+        .from('leads')
+        .update(updates)
+        .eq('id', id)
+        .select('*')
+        .maybeSingle();
+
+      if (updateError) {
+        console.error('Supabase lead update failed:', updateError.message);
+        return res.status(500).json({ success: false, error: 'Failed to update lead in database.' });
+      }
+      if (!updatedRow) {
+        return res.status(404).json({ success: false, error: `No lead found with id ${id}` });
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: 'Lead updated successfully',
+        data: updatedRow
+      });
+    }
+
+    if (process.env.ALLOW_LOCAL_LEADS_FALLBACK === 'true') {
+      const leads = readLeadsFile();
+      const leadIndex = leads.findIndex(l => l.id === id);
+      if (leadIndex === -1) {
+        return res.status(404).json({ success: false, error: `No lead found with id ${id}` });
+      }
+      if (status !== undefined) leads[leadIndex].status = status;
+      if (notes !== undefined) leads[leadIndex].notes = notes;
+      writeLeadsFile(leads);
+      return res.status(200).json({
+        success: true,
+        message: 'Lead updated successfully',
+        data: leads[leadIndex]
+      });
+    }
+
+    return res.status(503).json({ success: false, error: 'Lead database is not configured.' });
   } catch (error) {
-    console.error('updateLead error:', error);
-    res.status(500).json({ success: false, error: 'Server Error while updating lead' });
+    console.error('updateLead error:', error.message);
+    return res.status(500).json({ success: false, error: 'Server Error while updating lead' });
   }
 };

@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { serviceCategories } from '../../data/services';
+import { incorporationCategory, serviceCategories } from '../../data/services';
 import { Landmark, BarChart2, Users, Shield, CheckCircle2, TrendingUp, ArrowRight } from 'lucide-react';
 import { useTheme } from '../../utils/ThemeContext';
 
@@ -22,6 +22,31 @@ const FADE_UP = {
 export default function Services() {
   const [searchParams] = useSearchParams();
   const categoryFilter = searchParams.get('category');
+  useEffect(() => {
+    if (categoryFilter !== incorporationCategory.id) return;
+
+    const previousTitle = document.title;
+    const metadata = [
+      ['meta[name="description"]', incorporationCategory.description],
+      ['meta[property="og:description"]', incorporationCategory.description],
+      ['meta[name="twitter:description"]', incorporationCategory.description],
+      ['meta[property="og:title"]', `${incorporationCategory.title} | Sterling Advisory`],
+      ['meta[name="twitter:title"]', `${incorporationCategory.title} | Sterling Advisory`],
+    ];
+    document.title = `${incorporationCategory.title} | Sterling Advisory`;
+    const previousMetadata = metadata.flatMap(([selector, value]) => {
+      const tag = document.querySelector(selector);
+      if (!tag) return [];
+      const previousValue = tag.content;
+      tag.content = value;
+      return [[tag, previousValue]];
+    });
+
+    return () => {
+      document.title = previousTitle;
+      previousMetadata.forEach(([tag, value]) => { tag.content = value; });
+    };
+  }, [categoryFilter]);
   const isDark = false; // Forced light for service catalogue
   const th = {
     pageBg: '#F8F8F6',

@@ -14,31 +14,37 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 async function seed() {
   console.log("Starting seed process...");
 
-  // Creating a user via admin API
-  console.log("Attempting to create admin user...");
-  const { data: authData, error: authError } = await supabase.auth.admin.createUser({
-    email: 'admin@thesterlingadvisory.com',
-    password: 'admin123',
-    email_confirm: true
-  });
+  const seedAdminEmail = process.env.SEED_ADMIN_EMAIL;
+  const seedAdminPassword = process.env.SEED_ADMIN_PASSWORD;
 
-  if (authError) {
-    if (authError.message.includes('already registered')) {
+  if (seedAdminEmail && seedAdminPassword) {
+    console.log("Attempting to create admin user...");
+    const { data: authData, error: authError } = await supabase.auth.admin.createUser({
+      email: seedAdminEmail,
+      password: seedAdminPassword,
+      email_confirm: true
+    });
+
+    if (authError) {
+      if (authError.message.includes('already registered')) {
         console.log("Admin user already exists. Skipping user creation.");
+      } else {
+        console.error("Error creating user:", authError.message);
+      }
     } else {
-        console.error("Error creating user:", authError);
-    }
-  } else {
-    console.log("Admin user created.");
-    if (authData.user) {
+      console.log("Admin user created.");
+      if (authData.user) {
         await supabase.from('profiles').upsert({
-            id: authData.user.id,
-            email: 'admin@thesterlingadvisory.com',
-            full_name: 'Super Admin',
-            role: 'SUPER_ADMIN'
+          id: authData.user.id,
+          email: seedAdminEmail,
+          full_name: 'Super Admin',
+          role: 'SUPER_ADMIN'
         });
         console.log("Assigned SUPER_ADMIN role.");
+      }
     }
+  } else {
+    console.log("Skipping admin user creation (set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD to seed an admin).");
   }
 
   console.log("Seeding Homepage Sections...");

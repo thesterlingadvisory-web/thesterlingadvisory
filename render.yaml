@@ -10,5 +10,11 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
-      - key: CORS_ORIGIN
+      - key: ALLOWED_ORIGINS
         sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ALLOW_LOCAL_LEADS_FALLBACK
+        value: "false"

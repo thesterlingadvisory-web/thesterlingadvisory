@@ -12,47 +12,96 @@ export default function AdminLayout() {
   const [leadsCount, setLeadsCount] = useState(0);
   const [newCount, setNewCount] = useState(0);
 
-  // Authentication State
-  const [isLoggedIn, setIsLoggedIn] = useState(() => {
-    return localStorage.getItem('sterling_admin_auth') === 'true';
-  });
+  // Authentication State (genuine Supabase session only)
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [authChecking, setAuthChecking] = useState(true);
   const [loginId, setLoginId] = useState('');
   const [loginPass, setLoginPass] = useState('');
   const [showPasscode, setShowPasscode] = useState(false);
   const [loginError, setLoginError] = useState('');
+  const [isSubmittingLogin, setIsSubmittingLogin] = useState(false);
+
+  const verifyAdminSession = async (accessToken) => {
+    const res = await fetch(getApiUrl('/api/leads'), {
+      headers: { 'Authorization': `Bearer ${accessToken}` }
+    });
+    if (res.status === 401 || res.status === 403) {
+      const json = await res.json().catch(() => ({}));
+      throw new Error(json.error || 'Access denied: Administrator privileges required.');
+    }
+    const json = await res.json();
+    if (res.ok && json && json.success) {
+      setLeadsCount((json.data || []).length);
+      setNewCount((json.data || []).filter(l => l.status === 'NEW').length);
+    }
+  };
+
+  useEffect(() => {
+    let mounted = true;
+
+    const initSession = async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.access_token) {
+          await verifyAdminSession(session.access_token);
+          if (mounted) setIsLoggedIn(true);
+        } else if (mounted) {
+          setIsLoggedIn(false);
+        }
+      } catch (err) {
+        await supabase.auth.signOut().catch(() => {});
+        if (mounted) {
+          setIsLoggedIn(false);
+          setLoginError(err.message || 'Session expired. Please sign in again.');
+        }
+      } finally {
+        if (mounted) setAuthChecking(false);
+      }
+    };
+
+    initSession();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) {
+        setIsLoggedIn(false);
+      }
+    });
+
+    return () => {
+      mounted = false;
+      subscription?.unsubscribe();
+    };
+  }, []);
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    if (isSubmittingLogin) return;
     setLoginError('');
+    setIsSubmittingLogin(true);
 
-    // 1. Attempt official Supabase Auth Login
     try {
-      if (loginId.includes('@')) {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: loginId.trim(),
-          password: loginPass.trim()
-        });
-        if (!error && data?.session) {
-          localStorage.setItem('supabase_admin_token', data.session.access_token);
-          localStorage.setItem('sterling_admin_auth', 'true');
-          setIsLoggedIn(true);
-          return;
-        }
+      const email = loginId.trim();
+      const password = loginPass;
+      if (!email.includes('@')) {
+        setLoginError('Please sign in with your registered administrator email address.');
+        return;
       }
-    } catch (err) {
-      console.warn('Supabase auth login check fallback:', err.message);
-    }
 
-    // 2. Executive Passcode Fallback
-    const validIds = ['admin', 'thesterlingadvisory@gmail.com', 'deepkalra', 'sterling'];
-    const validPass = ['Sterling@2026', 'admin123', 'sterling123'];
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error || !data?.session?.access_token) {
+        setLoginError(error?.message || 'Invalid administrator credentials. Please try again.');
+        return;
+      }
 
-    if (validIds.includes(loginId.toLowerCase().trim()) && validPass.includes(loginPass.trim())) {
-      localStorage.setItem('supabase_admin_token', 'executive-passcode-auth');
-      localStorage.setItem('sterling_admin_auth', 'true');
+      await verifyAdminSession(data.session.access_token);
       setIsLoggedIn(true);
-    } else {
-      setLoginError('Invalid Senior Partner ID or Passcode. Please try again.');
+      setLoginPass('');
+    } catch (err) {
+      await supabase.auth.signOut().catch(() => {});
+      setIsLoggedIn(false);
+      setLoginError(err.message || 'Unable to verify administrator privileges.');
+    } finally {
+      setIsSubmittingLogin(false);
     }
   };
 
@@ -70,26 +119,24 @@ export default function AdminLayout() {
   const fetchLeadsCount = async () => {
     if (!isLoggedIn) return;
     try {
-      const token = localStorage.getItem('supabase_admin_token') || 'executive-passcode-auth';
-      const res = await fetch(getApiUrl('/api/leads'), {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      const json = await res.json();
-      if (json && json.success) {
-        setLeadsCount(json.data.length);
-        const uncontacted = json.data.filter(l => l.status === 'NEW').length;
-        setNewCount(uncontacted);
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        setIsLoggedIn(false);
+        setLoginError('Your session has expired. Please sign in again.');
+        return;
       }
+      await verifyAdminSession(session.access_token);
     } catch (e) {
-      console.warn('Could not fetch mandate counts:', e.message);
+      if (e.message?.includes('Access denied') || e.message?.includes('Forbidden')) {
+        await supabase.auth.signOut().catch(() => {});
+        setIsLoggedIn(false);
+        setLoginError(e.message);
+      }
     }
   };
 
   useEffect(() => {
     if (isLoggedIn) {
-      fetchLeadsCount();
       const interval = setInterval(fetchLeadsCount, 15000);
       return () => clearInterval(interval);
     }
@@ -100,6 +147,14 @@ export default function AdminLayout() {
   ];
 
   // ── RESTRICTED LOGIN SCREEN if not authenticated ──
+  if (authChecking) {
+    return (
+      <div style={{ minHeight: '100vh', background: '#f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4b5563', fontSize: '0.9375rem' }}>
+        Verifying administrator session...
+      </div>
+    );
+  }
+
   if (!isLoggedIn) {
     return (
       <div style={{
@@ -150,11 +205,11 @@ export default function AdminLayout() {
 
             <div>
               <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--color-gold)', fontFamily: 'var(--font-mono)', marginBottom: '0.5rem' }}>
-                Login ID
+                Administrator Email
               </label>
               <input
-                type="text"
-                placeholder="Enter your Login ID"
+                type="email"
+                placeholder="admin@thesterlingadvisory.com"
                 value={loginId}
                 onChange={e => setLoginId(e.target.value)}
                 required
