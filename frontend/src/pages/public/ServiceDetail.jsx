@@ -17,9 +17,9 @@ import HandledByTeamSection from '../../components/services/HandledByTeamSection
 
 const MCA_IDENTITY_PROOF_DOC = {
   id: 'mca-id-proof',
-  name: 'Identity Proof of Directors / Partners (Any One)',
+  name: 'Identity Proof of Directors (Any One)',
   hasSubtypes: true,
-  hint: 'Accepted MCA SPICe+ / FiLLiP Identity Proofs (in addition to PAN):',
+  hint: 'Accepted MCA SPICe+ Identity Proofs (in addition to PAN):',
   subtypes: [
     'Voter ID Card',
     'Passport (mandatory for foreign nationals)',
@@ -30,7 +30,7 @@ const MCA_IDENTITY_PROOF_DOC = {
 
 const MCA_ADDRESS_PROOF_DOC = {
   id: 'mca-res-address',
-  name: 'Residential Address Proof (≤ 2 Months Old)',
+  name: 'Residential Address Proof of Directors (≤ 2 Months Old)',
   hasSubtypes: true,
   hint: 'Any one of the following in the individual’s name (not older than 2 months):',
   subtypes: [
@@ -46,25 +46,19 @@ const MCA_REGISTERED_OFFICE_DOC = {
   hasSubtypes: true,
   groups: [
     {
-      label: 'Owned Premises',
-      items: [
-        'Registered Sale Deed or Property Tax Receipt',
-        'Recent Utility Bill (Electricity / Water / Gas ≤ 2 months old)'
-      ]
-    },
-    {
       label: 'Rented / Leased Premises',
       items: [
         'Valid Rent / Lease Agreement',
-        'Recent Utility Bill (≤ 2 months old) matching exact address',
+        'Recent Utility Bill (Electricity / Water / Gas ≤ 2 months old) matching exact address',
         'Signed No Objection Certificate (NOC) from Property Owner'
       ]
     },
     {
-      label: 'Shared / Consent-Based Premises',
+      label: 'Shared / Director-Owned / Consent-Based Premises',
       items: [
         'Signed Consent Letter / NOC from Property Owner',
-        'Recent Utility Bill (≤ 2 months old) in Owner’s name'
+        'Recent Utility Bill (Electricity / Water / Gas ≤ 2 months old) in Owner’s name',
+        'Registered Sale Deed or Property Tax Receipt in Owner’s name (where applicable)'
       ]
     }
   ]
@@ -220,8 +214,8 @@ const serviceContent = {
     ],
     clientDocuments: [
       'PAN Card of all Partners (mandatory for Indian nationals)',
-      MCA_IDENTITY_PROOF_DOC,
-      MCA_ADDRESS_PROOF_DOC,
+      { ...MCA_IDENTITY_PROOF_DOC, name: 'Identity Proof of Partners (Any One)', hint: 'Accepted MCA FiLLiP Identity Proofs (in addition to PAN):' },
+      { ...MCA_ADDRESS_PROOF_DOC, name: 'Residential Address Proof of Partners (≤ 2 Months Old)' },
       'Passport-size Photographs, Mobile Number & Email ID',
       MCA_REGISTERED_OFFICE_DOC,
       MCA_CORPORATE_SUBSCRIBER_DOC
@@ -242,8 +236,7 @@ const serviceContent = {
       'Minimum two Directors and two Shareholders (maximum 200 shareholders under Section 2(68) of the Companies Act, 2013); the same two individuals can act as both.',
       'At least one Director must be resident in India for at least 182 days in the financial year (Section 149(3)).',
       'No statutory minimum paid-up capital requirement; body corporates and NRIs/foreign nationals may hold shares subject to FDI norms.',
-      'Mandatory MCA incorporation to operate as a private company with limited liability and a registered office in India.',
-      'Articles of Association must restrict share transfers and prohibit public invitation to subscribe for securities.'
+      'Mandatory MCA incorporation to operate as a private company with limited liability and a registered office in India.'
     ],
     clientDocuments: [
       'PAN Card of all Directors & Subscribers',
