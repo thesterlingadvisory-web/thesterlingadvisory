@@ -110,23 +110,6 @@ export const documentVerificationRegister = [
     uncertainties: ''
   },
   {
-    slug: 'foreign-subsidiary-incorporation',
-    name: 'Foreign Subsidiary Incorporation in India',
-    documentsReviewed: ['Foreign Parent CoI & Charter', 'Board Resolution', 'ID/Address Proofs', 'Apostilled Docs', 'Indian Office Proof'],
-    removed: [],
-    added: ['Expandable Foreign Entity authentication details & Indian Registered Office breakdown'],
-    conditionalIdentified: ['Apostille (Hague) vs Consularisation (Non-Hague) + certified English translation', 'Automatic vs Government FDI route'],
-    alternatives: ['Passport / National ID for foreign directors'],
-    eligibilityCorrections: ['Distinguished automatic vs government FDI approval routes; FEMA/RBI reporting post-incorporation'],
-    officialSource: 'MCA / DPIIT Consolidated FDI Policy / RBI FEMA NDI Rules',
-    sourceUrl: 'https://www.mca.gov.in',
-    ruleOrForm: 'SPICe+ (INC-32), FC-GPR (post-incorporation)',
-    effectiveDate: 'Ongoing',
-    verifiedOn: VERIFICATION_DATE,
-    status: 'Verified',
-    uncertainties: ''
-  },
-  {
     slug: 'section-8-company',
     name: 'Section 8 Company Incorporation',
     documentsReviewed: ['PAN & Aadhaar of Directors', 'Photographs', 'Registered Office Proof', 'NOC'],

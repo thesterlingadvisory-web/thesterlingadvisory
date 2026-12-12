@@ -7,16 +7,13 @@ import { rcmcAuthorities, searchRcmcAuthorities } from '../src/data/rcmcAuthorit
 
 test('new incorporation routes resolve under Business Incorporation Services and appear in nav & home', () => {
   const pub = getServiceBySlug('public-limited-company');
-  const fdi = getServiceBySlug('foreign-subsidiary-incorporation');
   assert.equal(pub.categoryId, 'business-registrations');
-  assert.equal(fdi.categoryId, 'business-registrations');
+  assert.equal(getServiceBySlug('foreign-subsidiary-incorporation'), null);
 
   const homeSrc = fs.readFileSync(new URL('../src/pages/public/Home.jsx', import.meta.url), 'utf8');
   const layoutSrc = fs.readFileSync(new URL('../src/components/layout/PublicLayout.jsx', import.meta.url), 'utf8');
   assert.ok(homeSrc.includes('public-limited-company'));
-  assert.ok(homeSrc.includes('foreign-subsidiary-incorporation'));
   assert.ok(layoutSrc.includes('/services/public-limited-company'));
-  assert.ok(layoutSrc.includes('/services/foreign-subsidiary-incorporation'));
 });
 
 test('CLRA and Factory Licence jurisdiction selectors stay separate and do not leak Central fees to states', () => {
@@ -49,5 +46,5 @@ test('EPF and ESIC remain configured in standard template without RegulatoryGuid
   assert.ok(!detailSrc.includes('<RegulatoryGuide'));
   assert.ok(detailSrc.includes("'epf-registration': {"));
   assert.ok(detailSrc.includes("'esic-registration': {"));
-  assert.equal(serviceCategories.flatMap(c => c.services).length, 44);
+  assert.equal(serviceCategories.flatMap(c => c.services).length, 43);
 });

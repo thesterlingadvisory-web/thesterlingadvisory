@@ -16,7 +16,6 @@ const megaMenuCategories = [
     items: [
       { label: 'Private Limited Company (Pvt Ltd)', href: '/services/private-limited-company', badge: 'Popular' },
       { label: 'Public Limited Company', href: '/services/public-limited-company' },
-      { label: 'Foreign Subsidiary in India', href: '/services/foreign-subsidiary-incorporation' },
       { label: 'Limited Liability Partnership (LLP)', href: '/services/llp-registration' },
       { label: 'One Person Company (OPC)', href: '/services/opc-registration' },
       { label: 'Section 8 NGO / Foundation Setup', href: '/services/section-8-company' },

@@ -244,7 +244,23 @@ const serviceContent = {
       MCA_ADDRESS_PROOF_DOC,
       'Passport-size Photographs, Mobile Number & Email ID',
       MCA_REGISTERED_OFFICE_DOC,
-      MCA_CORPORATE_SUBSCRIBER_DOC
+      MCA_CORPORATE_SUBSCRIBER_DOC,
+      {
+        id: 'pvt-foreign-subsidiary-optional',
+        name: 'Foreign Subsidiary in India Documents (Optional)',
+        hasSubtypes: true,
+        hint: 'Additional documents required only if incorporating as an Indian subsidiary of a foreign parent company:',
+        subtypes: [
+          'Foreign Parent Company Certificate of Incorporation & Charter Documents (MoA / AoA / Bylaws)',
+          'Foreign Parent Company\'s Board Resolution (Authorising Subsidiary & Signatory) and NOC for Name Reservation',
+          'Foreign Director / Authorised Signatory Passport & Foreign Address Proof',
+          'PAN Undertaking for Foreign Applicants, wherever applicable',
+          'Business Visa / OCI Card along with Arrival Stamps, wherever applicable',
+          'Duly Authenticated MoA & AoA of the Proposed Indian Subsidiary',
+          'Notarisation, Apostille (Hague) or Consularisation of Foreign Documents (+ Certified English Translation, if applicable)',
+          'Government Approval for Foreign Investment, wherever applicable (and Sectoral FDI Route / Shareholding Details)'
+        ]
+      }
     ],
     whyUs: ['Complete SPICe+ constitutional incorporation', 'Memorandum & Articles (MoA & AoA) drafting', 'Director Identification Number (DIN) & DSC allocation', 'Statutory bank account opening authorization'],
   },
@@ -274,32 +290,6 @@ const serviceContent = {
       'Proposed Company Names, Business Activity & Shareholding Details'
     ],
     whyUs: ['SPICe+ public company incorporation', 'MoA & AoA constitutional drafting', 'DSC & DIN allocation for directors', 'Post-incorporation statutory setup'],
-  },
-  'foreign-subsidiary-incorporation': {
-    overview: 'Incorporating an Indian subsidiary enables a foreign parent company to establish a separate Indian legal entity with limited liability. Depending on the business sector, foreign shareholding is governed by the applicable FDI automatic or government approval route alongside MCA incorporation and post-incorporation FEMA and RBI reporting.',
-    features: [
-      'Separate Indian legal entity for foreign parents',
-      'Foreign corporate shareholding & limited liability',
-      'Structured under Private or Public Limited norms',
-      'Aligned with sectoral FDI automatic/approval routes',
-      'Apostilled & notarised cross-border documentation',
-      'MCA incorporation & post-incorporation FEMA support'
-    ],
-    eligibility: [
-      'Foreign parent company (corporate body) holding equity.',
-      'Indian company structure meeting minimum director and shareholder requirements.',
-      'At least one Indian resident director.',
-      'Registered office address in India.',
-      'Sector-specific FDI eligibility under automatic or government approval route.'
-    ],
-    clientDocuments: [
-      MCA_CORPORATE_SUBSCRIBER_DOC,
-      'Board Resolution Authorising Indian Subsidiary & Signatory',
-      'Director & Authorised Signatory Passport / PAN & Address Proofs',
-      MCA_REGISTERED_OFFICE_DOC,
-      'Proposed Shareholding, FDI Route & Business Activity Details'
-    ],
-    whyUs: ['Cross-border entity structuring', 'Apostille & consularised dossier review', 'MCA SPICe+ incorporation execution', 'Post-incorporation FEMA & RBI filing support'],
   },
   'opc-registration': {
     overview: 'A One Person Company (OPC) is a type of company that can be incorporated by a single individual. Unlike a Sole Proprietorship, an OPC is a separate legal entity, which means the company and its owner are treated as different legal persons. It is suitable for individuals who want to run a business on their own while operating through a registered company under the Companies Act, 2013.',

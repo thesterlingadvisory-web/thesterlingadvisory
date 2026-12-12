@@ -6,10 +6,10 @@ import { factoryLicenceRegions, centralFactoryLicence, factoryLicenceGuide } fro
 import { indiaJurisdictions } from '../src/data/regulatory/jurisdictions.js';
 import { socialSecurityGuides } from '../src/data/regulatory/socialSecurity.js';
 
-test('all 44 service slugs resolve uniquely and preserve their category IDs', () => {
+test('all 43 service slugs resolve uniquely and preserve their category IDs', () => {
   const services = serviceCategories.flatMap(category => category.services);
-  assert.equal(services.length, 44);
-  assert.equal(new Set(services.map(service => service.slug)).size, 44);
+  assert.equal(services.length, 43);
+  assert.equal(new Set(services.map(service => service.slug)).size, 43);
   for (const category of serviceCategories) {
     for (const service of category.services) {
       assert.equal(getServiceBySlug(service.slug).categoryId, category.id);

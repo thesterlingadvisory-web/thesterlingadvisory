@@ -4,11 +4,11 @@ import { test } from 'node:test';
 import { serviceCategories } from '../src/data/services.js';
 import { documentVerificationRegister } from '../src/data/regulatory/documentVerificationRegister.js';
 
-test('documentVerificationRegister covers all 44 services with valid statuses and https sources', () => {
+test('documentVerificationRegister covers all 43 services with valid statuses and https sources', () => {
   const catalogSlugs = serviceCategories.flatMap(c => c.services).map(s => s.slug).sort();
   const registerSlugs = documentVerificationRegister.map(r => r.slug).sort();
 
-  assert.equal(catalogSlugs.length, 44);
+  assert.equal(catalogSlugs.length, 43);
   assert.deepEqual(registerSlugs, catalogSlugs);
 
   const allowedStatuses = new Set([

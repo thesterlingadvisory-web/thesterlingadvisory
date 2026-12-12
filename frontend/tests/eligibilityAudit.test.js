@@ -11,10 +11,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const serviceDetailPath = path.join(__dirname, '..', 'src', 'pages', 'public', 'ServiceDetail.jsx');
 
-test('ELIGIBILITY_VERIFICATION_REGISTER covers all 44 services cleanly', () => {
+test('ELIGIBILITY_VERIFICATION_REGISTER covers all 43 services cleanly', () => {
   const catalogServices = serviceCategories.flatMap((c) => c.services);
-  assert.equal(catalogServices.length, 44);
-  assert.equal(ELIGIBILITY_VERIFICATION_REGISTER.length, 44);
+  assert.equal(catalogServices.length, 43);
+  assert.equal(ELIGIBILITY_VERIFICATION_REGISTER.length, 43);
 
   const serviceSlugs = new Set(catalogServices.map((s) => s.slug));
   const registerSlugs = new Set(ELIGIBILITY_VERIFICATION_REGISTER.map((r) => r.slug));

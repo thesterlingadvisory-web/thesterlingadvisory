@@ -66,18 +66,6 @@ export const ELIGIBILITY_VERIFICATION_REGISTER = [
     lastUpdated: '2026-12-08',
   },
   {
-    slug: 'foreign-subsidiary-incorporation',
-    serviceName: 'Foreign Subsidiary Incorporation in India',
-    category: 'Business Formation',
-    governingLaw: 'Companies Act, 2013 (Sec 2(87)); FEMA (Non-debt Instruments) Rules, 2019',
-    authorityOrPortal: 'MCA V3 (SPICe+) & RBI FIRMS (FC-GPR)',
-    mandatoryVsVoluntary: 'Mandatory for foreign body corporate establishing a >50% Indian subsidiary',
-    thresholdsAndPrerequisites: 'Foreign parent >50% voting/board control; min 2 Directors (≥ 1 resident in India ≥ 182 days) & 2 Shareholders; sector FDI compliance',
-    restrictionsAndExemptions: 'Press Note 3 (2020) prior Govt approval for land-bordering countries; FC-GPR within 30 days of share allotment',
-    verificationStatus: 'Fully Verified',
-    lastUpdated: '2026-12-08',
-  },
-  {
     slug: 'opc-registration',
     serviceName: 'One Person Company (OPC) Registration',
     category: 'Business Formation',

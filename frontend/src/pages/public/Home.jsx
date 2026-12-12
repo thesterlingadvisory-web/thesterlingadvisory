@@ -112,7 +112,6 @@ const servicesMatrix = [
   { slug: 'iec-registration', tag: 'Import Export Registration', included: 'IEC application support', featured: true },
   { slug: 'opc-registration', tag: 'OPC Incorporation', included: 'Company incorporation filing' },
   { slug: 'public-limited-company', tag: 'Public Limited Incorporation', included: 'Public limited company filing' },
-  { slug: 'foreign-subsidiary-incorporation', tag: 'Foreign Subsidiary', included: 'Indian subsidiary incorporation' },
   { slug: 'section-8-company', tag: 'Non-Profit Incorporation', included: 'Section 8 incorporation filing' },
   { slug: 'pan-tan-tds-services', tag: 'Tax Identification', included: 'PAN, TAN and TDS assistance' },
   { slug: 'professional-tax', tag: 'Professional Tax', included: 'Enrolment assistance' },
