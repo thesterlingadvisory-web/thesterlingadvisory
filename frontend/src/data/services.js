@@ -75,7 +75,7 @@ export const serviceCategories = [
       { id: 'public-limited', title: 'Public Limited Company Incorporation', slug: 'public-limited-company', aliases: ['Public Limited', 'PLC'], shortDesc: 'Corporate entity structure for larger enterprises with seven or more members and wider equity participation.', fees: 'Government Fees: As per MCA filing & State Stamp Duty. Sterling Advisory professional fees: Request a Quote.', timeline: '15–20 Business Days (Subject to MCA & name approval)' },
       { id: 'foreign-subsidiary', title: 'Foreign Subsidiary Incorporation in India', slug: 'foreign-subsidiary-incorporation', aliases: ['Foreign Subsidiary', 'Wholly Owned Subsidiary', 'FDI Company'], shortDesc: 'Indian subsidiary incorporation for foreign parent companies, subject to applicable MCA, FDI and FEMA requirements.', fees: 'Government Fees: As per MCA filing & State Stamp Duty. Sterling Advisory professional fees: Request a Quote.', timeline: 'Based on applicable requirements (Subject to apostille & MCA review)' },
       { id: 'section-8', title: 'Section 8 Company Incorporation', slug: 'section-8-company', shortDesc: 'Statutory non-profit organization structure.' },
-      { id: 'trust', title: 'Trust Deed Registration', slug: 'trust-registration', shortDesc: 'Fiduciary trust structuring for private and charitable estates.' },
+      { id: 'trust', title: 'Trust Registration', slug: 'trust-registration', shortDesc: 'Fiduciary trust structuring for private and charitable estates.' },
       { id: 'society', title: 'Society Incorporation', slug: 'society-registration', shortDesc: 'State-level registered society framework.' },
     ]
   },
@@ -180,7 +180,7 @@ export const serviceCategories = [
         title: 'FSSAI Food Safety Licensing',
         slug: 'fssai-licence',
         shortDesc: 'Mandatory statutory food license for manufacturers, retail chains, and cloud kitchens.',
-        documents: ['Identity Proof (Aadhaar/PAN)', 'Premises Occupancy Proof', 'Product Matrix', 'Equipment & Layout Blueprint (Manufacturing setups)', 'Water Quality Analysis Report'],
+        documents: ['Photo Identity Proof', 'Premises Occupancy Proof', 'Product Categories & Declaration', 'Layout Blueprint & Water Test Report (Manufacturing Form B only)'],
         fees: 'Government Fees: As per actuals (Varies by State, Central or Basic categories based on turnover).',
         timeline: '7-30 Business Days based on inspection criteria.',
       },

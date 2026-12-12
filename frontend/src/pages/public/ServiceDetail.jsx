@@ -12,6 +12,119 @@ import { resolveJurisdictionDetails } from '../../data/regulatory/jurisdictionSe
 import JurisdictionSelector from '../../components/services/JurisdictionSelector';
 import ZedTierCards from '../../components/services/ZedTierCards';
 import RcmcCouncilFinder from '../../components/services/RcmcCouncilFinder';
+import DocumentChecklist from '../../components/services/DocumentChecklist';
+import HandledByTeamSection from '../../components/services/HandledByTeamSection';
+
+const MCA_IDENTITY_PROOF_DOC = {
+  id: 'mca-id-proof',
+  name: 'Identity Proof of Directors / Partners (Any One)',
+  hasSubtypes: true,
+  hint: 'Accepted MCA SPICe+ / FiLLiP Identity Proofs (in addition to PAN):',
+  subtypes: [
+    'Voter ID Card',
+    'Passport (mandatory for foreign nationals)',
+    'Driving Licence',
+    'Aadhaar Card (used for e-KYC / DSC / DIN)'
+  ]
+};
+
+const MCA_ADDRESS_PROOF_DOC = {
+  id: 'mca-res-address',
+  name: 'Residential Address Proof (≤ 2 Months Old)',
+  hasSubtypes: true,
+  hint: 'Any one of the following in the individual’s name (not older than 2 months):',
+  subtypes: [
+    'Bank Statement',
+    'Electricity Bill',
+    'Telephone or Mobile Bill'
+  ]
+};
+
+const MCA_REGISTERED_OFFICE_DOC = {
+  id: 'mca-reg-office',
+  name: 'Proof of Registered Office Address',
+  hasSubtypes: true,
+  groups: [
+    {
+      label: 'Owned Premises',
+      items: [
+        'Registered Sale Deed or Property Tax Receipt',
+        'Recent Utility Bill (Electricity / Water / Gas ≤ 2 months old)'
+      ]
+    },
+    {
+      label: 'Rented / Leased Premises',
+      items: [
+        'Valid Rent / Lease Agreement',
+        'Recent Utility Bill (≤ 2 months old) matching exact address',
+        'Signed No Objection Certificate (NOC) from Property Owner'
+      ]
+    },
+    {
+      label: 'Shared / Consent-Based Premises',
+      items: [
+        'Signed Consent Letter / NOC from Property Owner',
+        'Recent Utility Bill (≤ 2 months old) in Owner’s name'
+      ]
+    }
+  ]
+};
+
+const MCA_CORPORATE_SUBSCRIBER_DOC = {
+  id: 'mca-corp-subscriber',
+  name: 'Corporate / Foreign Subscriber Docs (Conditional)',
+  hasSubtypes: true,
+  groups: [
+    {
+      label: 'Indian Corporate Shareholder / Partner',
+      items: [
+        'Certificate of Incorporation & MoA/AoA',
+        'Board Resolution authorising investment & signatory',
+        'Authorised Representative PAN & Identity Proof'
+      ]
+    },
+    {
+      label: 'Foreign Corporate / National (If Applicable)',
+      items: [
+        'Foreign Certificate of Incorporation & Charter Documents',
+        'Notarised, Apostilled (Hague) or Consularised copies',
+        'Certified English Translation (if not in English)'
+      ]
+    }
+  ]
+};
+
+const BANK_ACCOUNT_PROOF_DOC = {
+  id: 'bank-account-proof',
+  name: 'Bank Account Proof (Any One)',
+  hasSubtypes: true,
+  hint: 'Any one of the following showing entity/account holder name & IFSC:',
+  subtypes: [
+    'Cancelled Cheque (with pre-printed account holder name)',
+    'Recent Bank Statement',
+    'First Page of Bank Passbook'
+  ]
+};
+
+const BUSINESS_PREMISES_DOC = {
+  id: 'business-premises-proof',
+  name: 'Business Premises Address Proof',
+  hasSubtypes: true,
+  groups: [
+    {
+      label: 'Owned Premises',
+      items: ['Property Ownership Deed / Municipal Tax Receipt', 'Recent Utility Bill (Electricity / Water)']
+    },
+    {
+      label: 'Rented / Leased Premises',
+      items: ['Valid Rent / Lease Agreement', 'Owner Utility Bill & Signed NOC (where required)']
+    },
+    {
+      label: 'Consent-Based / Shared Premises',
+      items: ['Consent Letter from Premises Owner', 'Supporting Utility Bill / Ownership Proof']
+    }
+  ]
+};
 
 const FADE_UP = {
   hidden: { opacity: 0, y: 16 },
@@ -34,22 +147,18 @@ const serviceContent = {
       'No separate legal entity'
     ],
     eligibility: [
-      'Any individual can start a Sole Proprietorship.',
-      'The applicant should be at least 18 years of age.',
-      'The business should carry out a lawful commercial activity.'
+      'Natural persons who are Indian citizens (resident in India or eligible NRIs subject to FEMA rules) and at least 18 years old.',
+      'Suitable for single-owner businesses with no separate legal entity requirement and unlimited personal liability.',
+      'Voluntary setup with no central incorporation mandate; specific licences (GST, Shops & Establishments, Trade Licence) apply based on turnover, premises, or activity.',
+      'Business activity must be lawful and not restricted to corporate or regulated entity structures.'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Aadhaar Card',
+      'PAN Card of Proprietor',
+      'Aadhaar Card of Proprietor',
       'Passport-size Photograph',
       'Mobile Number & Email ID',
-      'Business Address Proof'
-    ],
-    agencyDocuments: [
-      'Assessment of applicable registrations',
-      'Preparation of government forms',
-      'End-to-end filing with the concerned department',
-      'Application tracking and status updates'
+      BUSINESS_PREMISES_DOC,
+      BANK_ACCOUNT_PROOF_DOC
     ],
     whyUs: [
       'Udyam (MSME) Registration & Central Priority Certificate Allocation',
@@ -69,21 +178,26 @@ const serviceContent = {
       'Suitable for family businesses and small enterprises'
     ],
     eligibility: [
-      'Minimum two partners.',
+      'Minimum two partners (maximum 50 partners under Companies Act Sec 464).',
       'Partners can be individuals or eligible legal entities.',
-      'The partnership should carry out a lawful business activity.'
+      'Registration with State Registrar of Firms is optional under Sec 58 but required for legal enforceability under Sec 69.'
     ],
     clientDocuments: [
-      'PAN Card of all Partners',
-      'Aadhaar Card of all Partners',
-      'Passport-size Photographs',
+      'PAN Card & Aadhaar Card of all Partners',
+      'Passport-size Photographs & Witness Identity Details',
       'Mobile Number & Email ID',
-      'Business Address Proof'
-    ],
-    agencyDocuments: [
-      'Partnership Deed Drafting',
-      'Registration Application & Government Filing',
-      'Application tracking and status updates'
+      BUSINESS_PREMISES_DOC,
+      {
+        id: 'partnership-deed-info',
+        name: 'Partnership Deed Information (Drafted by Our Team)',
+        hasSubtypes: true,
+        hint: 'Information required to prepare the Partnership Deed:',
+        subtypes: [
+          'Proposed firm name & principal business activity',
+          'Capital contribution & profit-sharing ratio of each partner',
+          'Rights, duties & bank signatory powers'
+        ]
+      }
     ],
     whyUs: ['Custom constitutional partnership deed drafting', 'State-specific Registrar of Firms representation', 'Corporate PAN & TAN allocation', 'Retainer-led statutory follow-up'],
   },
@@ -98,24 +212,19 @@ const serviceContent = {
       'Can own property and assets'
     ],
     eligibility: [
-      'Minimum two Designated Partners.',
-      'At least one Designated Partner should be an Indian resident.',
-      'A registered office address in India is required.'
+      'Minimum two Partners and at least two Designated Partners (at least one Designated Partner must be resident in India for 120+ days in the financial year).',
+      'No upper limit on total partners and no statutory minimum capital requirement.',
+      'Body corporates (Indian or foreign companies/LLPs) can be partners, while Designated Partners must be individuals.',
+      'Mandatory LLP Act, 2008 registration to operate with limited liability; a physical registered office address in India is required.',
+      'Foreign investment is permitted under automatic/approval routes subject to sector-specific FDI norms.'
     ],
     clientDocuments: [
-      'PAN Card of all Partners',
-      'Aadhaar Card of all Partners',
-      'Passport-size Photographs',
-      'Mobile Number & Email ID',
-      'Registered Office Address Proof',
-      'NOC from the Property Owner (if applicable)'
-    ],
-    agencyDocuments: [
-      'Digital Signature Certificate (DSC) Application',
-      'LLP Name Reservation',
-      'LLP Agreement Drafting',
-      'Government Incorporation Forms',
-      'Application tracking and status updates'
+      'PAN Card of all Partners (mandatory for Indian nationals)',
+      MCA_IDENTITY_PROOF_DOC,
+      MCA_ADDRESS_PROOF_DOC,
+      'Passport-size Photographs, Mobile Number & Email ID',
+      MCA_REGISTERED_OFFICE_DOC,
+      MCA_CORPORATE_SUBSCRIBER_DOC
     ],
     whyUs: ['Class 3 DSC and Designated Partner DIN allocation', 'Precision MCA FiLLiP statutory filing', 'LLP Agreement constitutional drafting', 'Permanent annual ROC compliance tracking'],
   },
@@ -130,26 +239,19 @@ const serviceContent = {
       'Suitable for startups and growing businesses'
     ],
     eligibility: [
-      'Minimum two Directors.',
-      'Minimum two Shareholders.',
-      'At least one Director should be an Indian resident.',
-      'A registered office address in India is required.'
+      'Minimum two Directors and two Shareholders (maximum 200 shareholders under Section 2(68) of the Companies Act, 2013); the same two individuals can act as both.',
+      'At least one Director must be resident in India for at least 182 days in the financial year (Section 149(3)).',
+      'No statutory minimum paid-up capital requirement; body corporates and NRIs/foreign nationals may hold shares subject to FDI norms.',
+      'Mandatory MCA incorporation to operate as a private company with limited liability and a registered office in India.',
+      'Articles of Association must restrict share transfers and prohibit public invitation to subscribe for securities.'
     ],
     clientDocuments: [
-      'PAN Card of all Directors',
-      'Aadhaar Card of all Directors',
-      'Passport-size Photographs',
-      'Mobile Number & Email ID',
-      'Registered Office Address Proof',
-      'NOC from the Property Owner (if applicable)'
-    ],
-    agencyDocuments: [
-      'Digital Signature Certificate (DSC) Application',
-      'Company Name Reservation',
-      'Memorandum of Association (MoA)',
-      'Articles of Association (AoA)',
-      'Government Incorporation Forms',
-      'Application tracking and status updates'
+      'PAN Card of all Directors & Subscribers',
+      MCA_IDENTITY_PROOF_DOC,
+      MCA_ADDRESS_PROOF_DOC,
+      'Passport-size Photographs, Mobile Number & Email ID',
+      MCA_REGISTERED_OFFICE_DOC,
+      MCA_CORPORATE_SUBSCRIBER_DOC
     ],
     whyUs: ['Complete SPICe+ constitutional incorporation', 'Memorandum & Articles (MoA & AoA) drafting', 'Director Identification Number (DIN) & DSC allocation', 'Statutory bank account opening authorization'],
   },
@@ -171,18 +273,12 @@ const serviceContent = {
       'Eligible directors and subscribers meeting Companies Act, 2013 norms.'
     ],
     clientDocuments: [
-      'PAN & Identity Proof of all Directors and Subscribers',
-      'Address Proof of all Directors and Subscribers',
-      'Registered Office Address Proof',
-      'Owner NOC (if premises are rented/leased)',
-      'Proposed Company Names & Main Business Activity',
-      'Proposed Shareholding & Capital Structure Details'
-    ],
-    agencyDocuments: [
-      'DSC & DIN Application Support',
-      'Company Name Reservation & Drafting (MoA/AoA)',
-      'SPICe+ MCA Incorporation Filing',
-      'Certificate of Incorporation & Initial Registrations'
+      'PAN Card of all Directors & Subscribers',
+      MCA_IDENTITY_PROOF_DOC,
+      MCA_ADDRESS_PROOF_DOC,
+      MCA_REGISTERED_OFFICE_DOC,
+      MCA_CORPORATE_SUBSCRIBER_DOC,
+      'Proposed Company Names, Business Activity & Shareholding Details'
     ],
     whyUs: ['SPICe+ public company incorporation', 'MoA & AoA constitutional drafting', 'DSC & DIN allocation for directors', 'Post-incorporation statutory setup'],
   },
@@ -204,18 +300,11 @@ const serviceContent = {
       'Sector-specific FDI eligibility under automatic or government approval route.'
     ],
     clientDocuments: [
-      'Foreign Parent Certificate of Incorporation & Charter Documents',
+      MCA_CORPORATE_SUBSCRIBER_DOC,
       'Board Resolution Authorising Indian Subsidiary & Signatory',
-      'Authorised Representative, Director & Shareholder ID/Address Proofs',
-      'Apostilled, Notarised or Consularised Foreign Documents (as applicable)',
-      'Indian Registered Office Proof & Owner NOC',
-      'Proposed Shareholding & Business Activity Details'
-    ],
-    agencyDocuments: [
-      'Entity Structuring & FDI Route Review',
-      'Foreign Corporate Document Vetting & Name Reservation',
-      'MCA Incorporation & Statutory Filings',
-      'Applicable FEMA & RBI Reporting Assistance'
+      'Director & Authorised Signatory Passport / PAN & Address Proofs',
+      MCA_REGISTERED_OFFICE_DOC,
+      'Proposed Shareholding, FDI Route & Business Activity Details'
     ],
     whyUs: ['Cross-border entity structuring', 'Apostille & consularised dossier review', 'MCA SPICe+ incorporation execution', 'Post-incorporation FEMA & RBI filing support'],
   },
@@ -230,26 +319,17 @@ const serviceContent = {
       'Incorporated under the Companies Act, 2013'
     ],
     eligibility: [
-      'One individual can incorporate an OPC.',
-      'A nominee must be appointed at the time of incorporation.',
+      'One natural person who is an Indian citizen (resident in India ≥ 120 days or NRI per 2021 Rules).',
+      'One eligible nominee (Indian citizen) must be appointed at incorporation.',
       'A registered office address in India is required.',
-      'The proposed company name should be available for approval by the Ministry of Corporate Affairs (MCA).'
+      'No mandatory minimum paid-up capital or turnover conversion threshold applies.'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Aadhaar Card',
-      'Passport-size Photograph',
-      'Mobile Number & Email ID',
-      'Registered Office Address Proof',
-      'No Objection Certificate (NOC) from the Property Owner (if applicable)'
-    ],
-    agencyDocuments: [
-      'Digital Signature Certificate (DSC) Application',
-      'Company Name Reservation Application',
-      'Memorandum of Association (MoA)',
-      'Articles of Association (AoA)',
-      'Government Incorporation Forms',
-      'Application tracking and status updates'
+      'PAN Card of Sole Member & Nominee',
+      MCA_IDENTITY_PROOF_DOC,
+      MCA_ADDRESS_PROOF_DOC,
+      'Nominee Consent (Form INC-3) & Passport-size Photographs',
+      MCA_REGISTERED_OFFICE_DOC
     ],
     whyUs: ['Complete MCA incorporation execution', 'Statutory nominee identification drafting', 'Director DIR-3 KYC compliance', 'Annual statutory filing roadmap'],
   },
@@ -264,27 +344,28 @@ const serviceContent = {
       'Registered under the Companies Act, 2013'
     ],
     eligibility: [
-      'Minimum two Directors.',
-      'Minimum two Members.',
-      'The company must be formed for a lawful non-profit objective.',
-      'A registered office address in India is required.'
+      'Minimum two Directors and two Members (no profit distribution to members).',
+      'Formed for charitable, educational, social, environmental, or similar non-profit objects.',
+      'A registered office address in India is required.',
+      '12AB, 80G, CSR-1, NGO Darpan & FCRA are separate post-incorporation registrations.'
     ],
     clientDocuments: [
-      'PAN Card of all Directors',
-      'Aadhaar Card of all Directors',
-      'Passport-size Photographs',
-      'Mobile Number & Email ID',
-      'Registered Office Address Proof',
-      'No Objection Certificate (NOC) from the Property Owner (if applicable)'
-    ],
-    agencyDocuments: [
-      'Digital Signature Certificate (DSC) Application',
-      'Company Name Reservation Application',
-      'Memorandum of Association (MoA)',
-      'Articles of Association (AoA)',
-      'Section 8 Licence Application',
-      'Government Incorporation Forms',
-      'Application tracking and status updates'
+      'PAN Card of all Directors & Subscribers',
+      MCA_IDENTITY_PROOF_DOC,
+      MCA_ADDRESS_PROOF_DOC,
+      'Passport-size Photographs, Mobile Number & Email ID',
+      MCA_REGISTERED_OFFICE_DOC,
+      {
+        id: 'sec8-objects-financials',
+        name: 'Non-Profit Objects & 3-Year Income/Expenditure Estimate',
+        hasSubtypes: true,
+        hint: 'Required for Section 8 Licence (INC-12 / SPICe+) — INC-14/15 prepared by our team:',
+        subtypes: [
+          'Detailed statement of charitable/non-profit objects',
+          'Estimated annual income & expenditure for next 3 years',
+          'Declaration of non-profit application (INC-14 & INC-15 prepared by team)'
+        ]
+      }
     ],
     whyUs: ['Section 8 statutory license procurement', '12A & 80G tax exemption structuring', 'FCRA eligibility advisory', 'Annual non-profit statutory audit retainers'],
   },
@@ -299,24 +380,27 @@ const serviceContent = {
       'Legally recognised under the applicable law'
     ],
     eligibility: [
-      'A Settlor to create the Trust.',
-      'One or more Trustees to manage the Trust.',
-      'A lawful objective.',
-      'Trust property or an initial trust fund.'
+      'A Settlor and minimum two Trustees (varies by state public trust laws).',
+      'Lawful charitable, religious, educational, or private trust objective with initial corpus.',
+      'Governed by the Indian Trusts Act, 1882 (private) or applicable State Public Trust Act.',
+      '12AB, 80G, CSR-1, NGO Darpan & FCRA are separate post-registration filings.'
     ],
     clientDocuments: [
-      'PAN Card of the Settlor and Trustees',
-      'Aadhaar Card of the Settlor and Trustees',
-      'Passport-size Photographs',
-      'Mobile Number & Email ID',
-      'Address Proof of the Settlor and Trustees',
-      'Registered Office/Trust Address Proof'
-    ],
-    agencyDocuments: [
-      'Trust Deed Drafting',
-      'Registration Application & Government Filing',
-      'Supporting Declarations',
-      'Application tracking and status updates'
+      'PAN & Identity Proof of Settlor and Trustees',
+      'Residential Address Proof of Settlor, Trustees & Two Witnesses',
+      'Passport-size Photographs, Mobile Number & Email ID',
+      BUSINESS_PREMISES_DOC,
+      {
+        id: 'trust-deed-details',
+        name: 'Trust Deed Details (Drafted by Our Team)',
+        hasSubtypes: true,
+        hint: 'Information required to draft the Trust Deed:',
+        subtypes: [
+          'Proposed trust name & charitable/private objectives',
+          'Settlor, trustee & beneficiary particulars',
+          'Initial corpus / trust property & management provisions'
+        ]
+      }
     ],
     whyUs: ['Fiduciary trust deed drafting by specialized counsel', 'Sub-registrar jurisdictional representation', '12A & 80G tax exemption filings', 'Multi-state charitable trust compliance'],
   },
@@ -331,24 +415,26 @@ const serviceContent = {
       'Registered under the applicable law'
     ],
     eligibility: [
-      'The minimum number of members should be as prescribed under the applicable law.',
-      'The society should be formed for a lawful non-profit objective.',
-      'A registered office address is required.',
-      'A governing body should be appointed to manage the society.'
+      'Minimum seven members under the Societies Registration Act, 1860 (varies by state Act).',
+      'Lawful charitable, educational, cultural, scientific, or RWA non-profit objective.',
+      'A registered office address and appointed governing body.',
+      '12AB, 80G, CSR-1, NGO Darpan & FCRA are separate post-registration filings.'
     ],
     clientDocuments: [
-      'PAN Card of all Members',
-      'Aadhaar Card of all Members',
-      'Passport-size Photographs',
-      'Mobile Number & Email ID',
-      'Registered Office Address Proof',
-      'No Objection Certificate (NOC) from the Property Owner (if applicable)'
-    ],
-    agencyDocuments: [
-      'Memorandum of Association (MoA) of the Society',
-      'Rules & Regulations Drafting',
-      'Registration Application & Government Filing',
-      'Application tracking and status updates'
+      'PAN & Identity Proof of all Founding Members',
+      'Passport-size Photographs, Mobile Number & Email ID',
+      BUSINESS_PREMISES_DOC,
+      {
+        id: 'society-governance-info',
+        name: 'Governing Body List & Society MoA/Rules (Drafted by Team)',
+        hasSubtypes: true,
+        hint: 'Required for Registrar of Societies filing:',
+        subtypes: [
+          'Proposed society name & non-profit objectives',
+          'Governing body designations (President, Secretary, Treasurer) & consent affidavits',
+          'Memorandum of Association & Rules and Regulations (prepared by our team)'
+        ]
+      }
     ],
     whyUs: ['Constitutional memorandum & rules drafting', 'Registrar of Societies statutory filing', 'Governing body compliance advisory', 'Annual list of governing body filings'],
   },
@@ -363,10 +449,10 @@ const serviceContent = {
     ],
     eligibility: [
       'Service Providers with annual aggregate turnover exceeding ₹20 Lakh (₹10 Lakh for Special Category States).',
-      'Suppliers of Goods / Traders with annual aggregate turnover exceeding ₹40 Lakh (₹20 Lakh for Special Category States).',
-      'Businesses engaged in inter-state taxable supply of goods or services (mandatory registration).',
-      'E-commerce operators and sellers supplying goods/services through digital platforms.',
-      'Businesses applying for voluntary GST registration to claim ITC and expand commercially.'
+      'Suppliers of Goods with annual aggregate turnover exceeding ₹40 Lakh (₹20 Lakh for Special Category States, subject to state opt-ins).',
+      'Inter-state taxable suppliers (subject to Sec 23/24 notifications, e.g. ₹20L/₹10L threshold for inter-state services).',
+      'E-commerce operators and taxable suppliers through e-commerce (subject to notified intra-state goods exemptions).',
+      'Businesses applying for voluntary GST registration or undergoing Aadhaar authentication.'
     ],
     clientDocuments: [
       'PAN Card',
@@ -463,16 +549,30 @@ const serviceContent = {
               'Ownership Title Deed / Municipal Tax Receipt (If property is owned by the Company)'
             ]
           },
-          { name: 'Bank Account Proof of Company (Cancelled Cheque or Bank Statement in Company Name)' }
+          { name: 'Bank Account Proof of Company (Rule 10A: within 30 days of grant or before GSTR-1)' }
+        ]
+      },
+      'huf': {
+        label: 'Hindu Undivided Family (HUF)',
+        documents: [
+          { name: 'PAN Card of the HUF' },
+          { name: 'PAN Card, Aadhaar Card & Photograph of the Karta' },
+          BUSINESS_PREMISES_DOC,
+          { name: 'Bank Account Proof of HUF (Rule 10A: within 30 days of grant or before GSTR-1)' }
+        ]
+      },
+      'trust-society-sec8': {
+        label: 'Trust / Society / Section 8 Company',
+        documents: [
+          { name: 'PAN Card of the Trust / Society / Section 8 Company' },
+          { name: 'Registration Certificate (Trust Deed / Society Cert / CoI & Sec 8 Licence)' },
+          { name: 'PAN, Aadhaar & Photographs of Trustees / Managing Committee / Directors' },
+          { name: 'Resolution / Authorisation Letter for Authorised Signatory' },
+          BUSINESS_PREMISES_DOC,
+          { name: 'Bank Account Proof (Rule 10A: within 30 days of grant or before GSTR-1)' }
         ]
       }
     },
-    agencyDocuments: [
-      'GST Registration Application & Government Filing',
-      'Drafting of Supporting Declarations & NOC',
-      'HSN / SAC Code & Jurisdiction Mapping',
-      'Application tracking and status updates'
-    ],
     whyUs: ['Aadhaar verification and officer representation', 'Pan-India multi-jurisdictional filings', 'Principal Place of Business structuring', 'Ongoing monthly & quarterly return retainers'],
   },
   'gst-amendment': {
@@ -486,19 +586,35 @@ const serviceContent = {
       'Helps maintain accurate GST records'
     ],
     eligibility: [
-      'Businesses already registered under GST.',
-      'Any registered person requiring changes to their GST registration details.'
+      'Applicant must hold an active GSTIN (registered person under the CGST/SGST Act).',
+      'Mandatory under Rule 19 within 15 days of any change in registration particulars (trade name, principal/additional place of business, authorised signatory, partners/directors, or contact details).',
+      'Core field amendments (trade name, principal place, partners/directors) require tax officer approval; non-core fields (email, mobile, bank details) auto-update on portal.',
+      'Changes in PAN or legal constitution (e.g., proprietorship to private limited company) cannot be amended and require a fresh GST registration.'
     ],
     clientDocuments: [
-      'GST Registration Certificate',
-      'Supporting documents for the proposed amendment',
-      'PAN Card (where applicable)',
-      'Business Address Proof (if applicable)',
-      'Authorisation Letter (where applicable)'
-    ],
-    agencyDocuments: [
-      'GST Amendment Application & Government Filing',
-      'Application tracking and status updates'
+      'Active GSTIN & Existing Registration Certificate',
+      {
+        id: 'gst-amendment-type',
+        name: 'Supporting Proof for Amendment Type',
+        hasSubtypes: true,
+        groups: [
+          {
+            label: 'Core Field Amendment (REG-14 — Officer Approval)',
+            items: [
+              'Change in Legal Name: Amended PAN / CoI / Partnership Deed',
+              'Principal / Additional Place of Business: New Premises Ownership/Rent + NOC',
+              'Addition/Deletion of Partners or Directors: Resolution & KYC'
+            ]
+          },
+          {
+            label: 'Non-Core Field Amendment (Auto-Approved)',
+            items: [
+              'Authorised Signatory / Bank Account / Contact / HSN-SAC updates'
+            ]
+          }
+        ]
+      },
+      'Authorisation Letter / Board Resolution (where signatory changes)'
     ],
     whyUs: ['Rapid jurisdictional amendment filings', 'Pre-cancellation liability audits', 'Final GSTR-10 statutory return filing', 'Authority notice representation'],
   },
@@ -512,20 +628,33 @@ const serviceContent = {
       'Applicable to eligible deductors and businesses'
     ],
     eligibility: [
-      'Individuals and entities requiring a PAN.',
-      'Persons required to deduct TDS under the Income-tax Act.',
-      'Employers deducting TDS from salary or making applicable payments.'
+      'PAN is mandatory under Section 139A of the Income-tax Act, 1961 for persons with taxable income, businesses/professions with turnover exceeding ₹5 lakh, and entities entering specified financial transactions.',
+      'TAN is mandatory under Section 203A for any person (other than specified individuals/HUFs under Sections 194-IA/194-IB/194M) required to deduct or collect tax at source (TDS/TCS).',
+      'Available to individuals, HUFs, firms, LLPs, companies, trusts, societies, and foreign entities with Indian tax obligations.',
+      'Holding more than one PAN is prohibited and attracts penalty under Section 272B.'
     ],
     clientDocuments: [
-      'Identity Proof',
-      'Address Proof',
-      'Passport-size Photograph (where applicable)',
-      'Mobile Number & Email ID',
-      'Business Registration Proof (if applicable)'
-    ],
-    agencyDocuments: [
-      'PAN/TAN Application, TDS Registration & Government Filing',
-      'Application tracking and status updates'
+      {
+        id: 'pan-tan-id',
+        name: 'Identity & Constitution Proof (PAN Form 49A/49AA & TAN 49B)',
+        hasSubtypes: true,
+        groups: [
+          {
+            label: 'Individuals (PAN Form 49A)',
+            items: ['Aadhaar Card, Passport, Voter ID, or Driving Licence']
+          },
+          {
+            label: 'Companies / LLPs / Firms / Trusts (PAN & TAN)',
+            items: ['Certificate of Incorporation / Partnership Deed / Trust Deed', 'PAN of Entity (mandatory for TAN Form 49B)']
+          },
+          {
+            label: 'Foreign Citizens / Entities (PAN Form 49AA)',
+            items: ['Passport / OCI / Apostilled Registration & Address Proof']
+          }
+        ]
+      },
+      'Passport-size Photographs (for Individual PAN)',
+      'Mobile Number & Email ID'
     ],
     whyUs: ['Corporate PAN & TAN allotment', 'Quarterly TDS return e-filing (Form 24Q/26Q)', 'Form 16/16A generation', 'TDS mismatch resolution (Traces)'],
   },
@@ -540,19 +669,25 @@ const serviceContent = {
       'Applicable to eligible employers and businesses'
     ],
     eligibility: [
-      'Employers covered under the applicable state law.',
-      'Professionals and businesses required to register under the respective state\'s Professional Tax law.'
+      'Applicable only in states/UTs that levy Professional Tax under Article 276 of the Constitution (such as Maharashtra, Karnataka, West Bengal, Tamil Nadu, Gujarat, Telangana, and Andhra Pradesh).',
+      'Employers paying salaries above the state-prescribed exemption threshold must obtain a PTRC (deduction/remittance) registration.',
+      'Self-employed professionals, directors, partners, and businesses above state thresholds must obtain a PTEC (entity/individual) enrolment.',
+      'Exemption thresholds, slab rates, and employee-count rules vary by state legislation; not applicable in non-levying states (e.g., Delhi, Haryana, UP).'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Aadhaar Card',
-      'Business Address Proof',
-      'Business Registration Proof (if available)',
-      'Mobile Number & Email ID'
-    ],
-    agencyDocuments: [
-      'Professional Tax Registration Application & Government Filing',
-      'Application tracking and status updates'
+      'PAN Card & Aadhaar Card of Proprietor / Partners / Directors',
+      'Business Registration Proof (CoI / Partnership Deed / Shops Act)',
+      BUSINESS_PREMISES_DOC,
+      {
+        id: 'pt-enrolment-type',
+        name: 'PTEC vs PTRC Information (State-Specific)',
+        hasSubtypes: true,
+        hint: 'Depending on whether enrolment is for entity/professionals (PTEC) or employers (PTRC):',
+        subtypes: [
+          'Employee Salary Register & Headcount (for Employer PTRC)',
+          'Cancelled Cheque & Signatory Details (where required by state portal)'
+        ]
+      }
     ],
     whyUs: ['State-specific Employer & Employee PT Enrolment', 'Monthly salary deduction matrix setup', 'Statutory monthly & annual return filing', 'Multi-state enterprise compliance'],
   },
@@ -580,12 +715,6 @@ const serviceContent = {
       'Employee Roster, Joining Dates & Statutory Wage Records',
       'Employee Aadhaar & Existing UAN / Prior Membership Details'
     ],
-    agencyDocuments: [
-      'EPFO / Shram Suvidha Establishment Registration',
-      'Employer Account Activation & Existing UAN Linking',
-      'Initial Form V & Monthly ECR Contribution Setup',
-      'Contractor Coverage Review & Compliance Tracking'
-    ],
     whyUs: ['EPFO establishment code & Shram Suvidha setup', 'Existing UAN linking & KYC verification', 'Monthly ECR & Form V compliance structuring', 'Contractor contribution & inspection readiness'],
   },
   'esic-registration': {
@@ -611,16 +740,27 @@ const serviceContent = {
       'Employee Roster, Joining Dates, Wage & Contractor Records',
       'Employee Aadhaar, Existing Insurance Numbers & Family/Nominee Details'
     ],
-    agencyDocuments: [
-      'ESIC / Shram Suvidha Employer Registration',
-      'Employee IP Number Mapping & Identity Validation',
-      'Wage-Period Contribution & Form 2 Return Setup',
-      'Contractor Inclusion & Ongoing Compliance Support'
-    ],
     whyUs: ['ESIC employer code & territorial applicability review', 'Employee IP number mapping & validation', 'Monthly Form 2 & contribution calculation setup', 'Contractor & accident-reporting compliance advisory'],
   },
   'lin-registration': {
     overview: 'A Labour Identification Number (LIN) is a unique number issued through the Shram Suvidha Portal. It helps identify an establishment under various labour laws and simplifies communication and compliance with labour authorities.',
+    features: [
+      'Unified identifier on Shram Suvidha Portal',
+      'Covers applicable Central Labour Laws',
+      'Single login for establishment returns',
+      'Simplifies inspection & compliance tracking'
+    ],
+    eligibility: [
+      'Establishments covered under Central or State labour laws administered on the Ministry of Labour & Employment Shram Suvidha Portal (EPFO, ESIC, CLRA, BOCW, Inter-State Migrant Workmen).',
+      'Mandatory prerequisite for unified Shram Suvidha registrations, consolidated annual labour return filings, and transparent inspection tracking.',
+      'Applicant must hold a valid Business PAN and active physical establishment premises in India.'
+    ],
+    clientDocuments: [
+      'Entity PAN & Constitution Proof (CoI / Partnership Deed / Registration)',
+      BUSINESS_PREMISES_DOC,
+      'Authorised Signatory Identity, PAN & Contact Details',
+      'Existing Labour Registration Codes (EPF / ESIC / CLRA, if held)'
+    ],
     whyUs: ['Unified Shram Suvidha allocation', 'Multi-law statutory mapping', 'Inspection readiness audits', 'Annual consolidated labour returns'],
   },
   'shops-establishments': {
@@ -634,19 +774,16 @@ const serviceContent = {
       'Required under the applicable state law'
     ],
     eligibility: [
-      'Shops and commercial establishments covered under the applicable state law.',
-      'Businesses operating from a commercial establishment.'
+      'Mandatory under the respective State Shops and Commercial Establishments Act for retail shops, offices, restaurants, clinics, warehouses, IT/ITES units, and commercial establishments.',
+      'Application is typically required within 30 days of commencing business operations, even for sole proprietors without employees in many states (worker-count thresholds vary by state; e.g., Maharashtra exempts < 10 workers from full registration, requiring only Intimation).',
+      'Each physical branch or outlet within a state/municipality generally requires its own establishment registration.',
+      'Factories covered under the Factories Act, 1948 and government offices are generally exempt.'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Aadhaar Card',
-      'Business Address Proof',
-      'Passport-size Photograph',
-      'Mobile Number & Email ID'
-    ],
-    agencyDocuments: [
-      'Registration Application & Government Filing',
-      'Application tracking and status updates'
+      'PAN Card & Aadhaar Card of Proprietor / Authorised Signatory',
+      BUSINESS_PREMISES_DOC,
+      'Passport-size Photograph & Signboard Photo (where required by state)',
+      'Employee Headcount, Commencement Date & Nature of Business Details'
     ],
     whyUs: ['Pan-India state municipal licensing', 'Commercial electricity & water tariff conversion advisory', 'Intimation of commencement filings', 'Renewal & amendment lifecycle management'],
   },
@@ -660,19 +797,25 @@ const serviceContent = {
       'Online application in many cities'
     ],
     eligibility: [
-      'Businesses covered under the applicable municipal laws.',
-      'Valid business premises within the local authority\'s jurisdiction.'
+      'Mandatory under the applicable Municipal Corporation / Municipality Act for notified trades, retail outlets, restaurants, salons, clinics, warehouses, and manufacturing/storage units.',
+      'Must be obtained prior to commencing commercial operations from premises located within the municipal jurisdiction.',
+      'Premises must comply with local zoning/land-use norms; residential premises generally cannot obtain a Trade Licence unless permitted for notified household/professional trades.',
+      'Exemptions apply to certain non-notified service offices or small trades depending on the city municipal bye-laws.'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Aadhaar Card',
-      'Business Address Proof',
-      'Identity Proof',
-      'Passport-size Photograph'
-    ],
-    agencyDocuments: [
-      'Trade Licence Application & Government Filing',
-      'Application tracking and status updates'
+      'PAN Card & Identity Proof of Applicant / Authorised Signatory',
+      BUSINESS_PREMISES_DOC,
+      'Passport-size Photograph & Premises Site Plan (where required)',
+      {
+        id: 'trade-licence-nocs',
+        name: 'Activity-Specific NOCs (Conditional)',
+        hasSubtypes: true,
+        hint: 'Required only for notified trades or municipal categories:',
+        subtypes: [
+          'Property Tax Receipt / Occupancy Certificate',
+          'Fire / Health / Pollution NOC (for food, medical, or hazardous trades)'
+        ]
+      }
     ],
     whyUs: ['Local municipal corporation liaising', 'Health & sanitation NOC integration', 'Zoning law compliance checks', 'Multi-outlet municipal licensing strategy'],
   },
@@ -692,12 +835,6 @@ const serviceContent = {
     clientDocuments: [
       'Select your applicable government and State/UT above to view required documents.'
     ],
-    agencyDocuments: [
-      'Central vs State Jurisdiction Assessment',
-      'Principal Employer Registration & Contractor Licence Filing',
-      'Work Order & Security/Fee Compliance Support',
-      'Application Tracking & Renewal Advisory'
-    ],
     whyUs: ['Central & State sphere jurisdiction mapping', 'Principal employer & contractor filings', 'Security/bank guarantee advisory', 'Ongoing renewal & work-order compliance'],
   },
   'factory-licence': {
@@ -716,12 +853,6 @@ const serviceContent = {
     clientDocuments: [
       'Select your applicable government and State/UT above to view required documents.'
     ],
-    agencyDocuments: [
-      'Jurisdiction & Worker-Threshold Assessment',
-      'Building Plan Approval & Licence Application Filing',
-      'Inspection Coordination & Observation Closure',
-      'Licence Amendment & Renewal Tracking'
-    ],
     whyUs: ['Factory plan approval & layout vetting', 'State Factories Directorate filings', 'Inspection & safety compliance readiness', 'Capacity, power & occupier amendments'],
   },
   'trademark-registration': {
@@ -735,24 +866,35 @@ const serviceContent = {
       'Registered under the Trade Marks Act, 1999'
     ],
     eligibility: [
-      'Individuals',
-      'Proprietorships',
-      'Partnership Firms',
-      'LLPs',
-      'Companies',
-      'Trusts and Societies'
+      'Any person (individual, proprietorship, firm, LLP, company, trust, society, or joint applicant) claiming to be the proprietor of a trademark used or proposed to be used (Section 18, Trade Marks Act, 1999).',
+      'Voluntary registration; however, registration is required for statutory infringement remedies (passing-off remains available for unregistered marks).',
+      'Mark must be distinctive and capable of graphical representation, not descriptive, generic, or deceptive (Section 9 absolute grounds).',
+      'Mark must not conflict with identical or deceptively similar earlier registered/pending marks in the relevant Nice class (Section 11 relative grounds).',
+      '50% government fee concession applies to individuals, Startups (DPIIT-recognised), and Small Enterprises (valid Udyam certificate).'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Aadhaar Card',
-      'Brand Name or Logo',
-      'Business Details',
-      'Mobile Number & Email ID'
-    ],
-    agencyDocuments: [
-      'Trademark Search',
-      'Trademark Application & Government Filing',
-      'Application tracking and status updates'
+      'PAN Card & Identity Proof of Applicant / Signatory',
+      'Brand Name, Wordmark or Logo Asset (JPEG)',
+      'Nature of Goods/Services (for Nice Class Selection)',
+      {
+        id: 'tm-conditional',
+        name: 'Fee Concession & Prior Use Docs (Conditional)',
+        hasSubtypes: true,
+        groups: [
+          {
+            label: '50% Govt Fee Rebate (MSME / Startup)',
+            items: ['Valid Udyam Registration or DPIIT Startup Certificate']
+          },
+          {
+            label: 'Claiming Prior Use Date',
+            items: ['User Affidavit + Supporting Invoices / Domain / Packaging Evidence']
+          },
+          {
+            label: 'Prepared by Our Team',
+            items: ['Form TM-48 (Power of Attorney) for e-filing']
+          }
+        ]
+      }
     ],
     whyUs: ['Pre-filing trademark viability search', 'Class-wise classification advisory', 'Objection reply & hearing representation', 'Trademark watch & infringement advisory'],
   },
@@ -766,22 +908,25 @@ const serviceContent = {
       'Helps protect against unauthorized copying'
     ],
     eligibility: [
-      'Individuals',
-      'Businesses',
-      'Authors',
-      'Artists',
-      'Software Developers',
-      'Other creators of original works'
+      'Original authors, creators, assignees, legal representatives, or businesses (individuals or entities) owning copyright in an original work under the Copyright Act, 1957.',
+      'Voluntary registration (copyright subsists automatically upon creation), but registration provides prima facie legal evidence of ownership in enforcement proceedings.',
+      'Eligible categories include original literary, dramatic, musical, artistic works, cinematograph films, sound recordings, and computer software.',
+      'Only original expression is protected — ideas, procedures, methods of operation, or mathematical concepts are excluded.',
+      'For artistic works used or capable of being used on goods, a Form TM-C clearance certificate from the Trade Marks Registry is mandatory.'
     ],
     clientDocuments: [
-      'Identity Proof',
-      'Address Proof',
-      'Copy of the Original Work',
-      'Mobile Number & Email ID'
-    ],
-    agencyDocuments: [
-      'Copyright Application & Government Filing',
-      'Application tracking and status updates'
+      'Identity & Address Proof of Applicant / Author',
+      'Copy of the Original Work (or Source/Object Code Extract for Software)',
+      {
+        id: 'copyright-conditional',
+        name: 'NOC & TM Search Certificate (Conditional)',
+        hasSubtypes: true,
+        hint: 'Required under specific categories (PoA prepared by our team):',
+        subtypes: [
+          'NOC from Author / Publisher / Employer (if applicant differs from author)',
+          'Form TM-C Search Certificate (mandatory for artistic works used on goods)'
+        ]
+      }
     ],
     whyUs: ['Diary number allotment tracking', 'Work-specific class determination', 'Copyright Board hearing representation', 'NOC & deed of assignment drafting'],
   },
@@ -795,26 +940,30 @@ const serviceContent = {
       'Applicable to eligible industrial designs'
     ],
     eligibility: [
-      'Individuals',
-      'Proprietorships',
-      'Partnership Firms',
-      'LLPs',
-      'Companies'
+      'Any person (individual, proprietorship, firm, LLP, company, or legal representative) claiming to be the proprietor of a new or original industrial design (Section 5, Designs Act, 2000).',
+      'Design must be new or original, not previously published in India or abroad prior to the filing/priority date (Section 4).',
+      'Design must be significantly distinguishable from known designs or combinations of known designs and must not contain scandalous or obscene matter.',
+      'Protects only visual features (shape, configuration, pattern, ornament, or composition of lines/colours) applied to an article — not functional, mechanical, or artistic-only works.',
+      '50% government fee rebate applies to natural persons, Startups (DPIIT-recognised), and Small Entities (valid Udyam certificate).'
     ],
     clientDocuments: [
-      'Identity Proof',
-      'Address Proof',
-      'Drawings or Images of the Design',
-      'Product Details',
-      'Mobile Number & Email ID'
-    ],
-    agencyDocuments: [
-      'Design Application & Government Filing',
-      'Application tracking and status updates'
+      'Identity & Address Proof of Applicant',
+      'Representation Sheets (Drawings / Photos from All Perspectives)',
+      'Product Details & Locarno Class Information',
+      {
+        id: 'design-conditional',
+        name: 'Small Entity / Priority Docs (Conditional)',
+        hasSubtypes: true,
+        hint: 'Applicable if claiming fee rebate or convention priority (Form 21 PoA prepared by team):',
+        subtypes: [
+          'Udyam / DPIIT Startup Certificate (for reduced government fee)',
+          'Certified Priority Document (if claiming foreign convention priority)'
+        ]
+      }
     ],
     whyUs: ['Representation before the Controller of Designs', 'Drawing & perspective view formatting', 'Design novelty & prior art searches', 'Infringement notice drafting'],
   },
-  'patent-registration': {
+  'patent-filing': {
     overview: 'A Patent protects a new invention or process that is novel, useful, and capable of industrial application. It gives the inventor exclusive rights over the invention for a limited period, subject to the provisions of the Patents Act, 1970. Patent registration helps protect eligible inventions from being made, used, or sold without permission.',
     features: [
       'Protects eligible inventions',
@@ -824,23 +973,26 @@ const serviceContent = {
       'Helps protect intellectual property'
     ],
     eligibility: [
-      'Individual inventors',
-      'Startups',
-      'Businesses',
-      'Research institutions',
-      'Joint inventors'
+      'True and first inventor(s), their assignee(s), or legal representative(s) — including individuals, startups, companies, LLPs, and research institutions (Section 6, Patents Act, 1970).',
+      'Invention must satisfy all three patentability criteria under Section 2(1)(j): novelty (not disclosed anywhere globally), inventive step (non-obvious), and industrial applicability.',
+      'Must not fall under non-patentable subject matter under Sections 3 & 4 (such as abstract discoveries, business methods, algorithms per se, traditional knowledge, or atomic energy).',
+      'Application must be filed before public disclosure/commercial use of the invention (subject to limited statutory grace periods).',
+      'Reduced official fee slabs (80% concession) apply to natural persons, Startups (DPIIT-recognised), Small Entities (Udyam), and eligible educational institutions via Form 28.'
     ],
     clientDocuments: [
-      'Identity Proof',
-      'Address Proof',
-      'Details of the Invention',
-      'Drawings or Technical Documents (if applicable)',
-      'Mobile Number & Email ID'
-    ],
-    agencyDocuments: [
-      'Patent Application & Government Filing',
-      'Specification Drafting Support',
-'Application tracking and status updates'
+      'Identity & Address Proof of Applicant & Inventors',
+      'Invention Disclosure (Technical Description, Claims & Prior Art)',
+      'Technical Drawings or Flowcharts (if applicable)',
+      {
+        id: 'patent-conditional',
+        name: 'Fee Rebate & Authorisation Docs (Conditional)',
+        hasSubtypes: true,
+        hint: 'Applicable for reduced fee slabs (Form 26 PoA & Forms 1/2/3/5 prepared by team):',
+        subtypes: [
+          'Form 28 with Udyam / DPIIT Startup / Educational Institution Proof',
+          'Assignment Deed (if applicant differs from inventor)'
+        ]
+      }
     ],
     whyUs: ['Provisional & complete specification drafting', 'Global prior art searches', 'Patent cooperation treaty (PCT) filings', 'FER (First Examination Report) defense'],
   },
@@ -855,22 +1007,26 @@ const serviceContent = {
       'Digital registration certificate'
     ],
     eligibility: [
-      'Proprietorships',
-      'Partnership Firms',
-      'LLPs',
-      'Private Limited Companies',
-      'OPCs',
-      'Other eligible business entities meeting the MSME criteria'
+      'Manufacturing, service, and eligible retail/wholesale trading enterprises across Proprietorships, Partnerships, LLPs, Companies, OPCs, HUFs, Societies, and Trusts.',
+      'Voluntary registration under the MSMED Act, 2006 (mandatory in practice to avail MSME priority sector lending, tender/EMD exemptions, delayed-payment protection, and government subsidies).',
+      'Composite classification thresholds (effective 1 April 2025): Micro — investment in plant & machinery/equipment ≤ ₹2.5 crore and turnover ≤ ₹10 crore.',
+      'Small — investment ≤ ₹25 crore and turnover ≤ ₹100 crore; Medium — investment ≤ ₹125 crore and turnover ≤ ₹500 crore (export turnover is excluded from turnover calculation).',
+      'An Aadhaar-linked mobile number of the authorised signatory and Business PAN are mandatory; crossing either investment or turnover limit moves the enterprise to the higher category.'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Aadhaar Card',
-      'Business Details',
-      'Mobile Number & Email ID'
-    ],
-    agencyDocuments: [
-      'Udyam Registration Application & Government Filing',
-      'Application tracking and status updates'
+      'Aadhaar Card (Mobile-Linked) of Proprietor / Managing Partner / Authorised Signatory',
+      'Business PAN Card (mandatory for Udyam API verification)',
+      {
+        id: 'udyam-self-decl',
+        name: 'Information Required for Self-Declaration (No Uploads Needed)',
+        hasSubtypes: true,
+        hint: 'Udyam is a 100% online self-declaration portal — no document scans are uploaded:',
+        subtypes: [
+          'GSTIN (if applicable), Bank Account Number & IFSC Code',
+          'NIC Activity Classification Code & Number of Employees',
+          'Plant & Machinery Investment & Turnover figures (auto-fetched where ITR/GST linked)'
+        ]
+      }
     ],
     whyUs: ['Aadhaar/PAN API integration', 'NIC code optimization for maximum scheme eligibility', 'Priority sector lending classification advisory', 'MSME Samadhaan delayed payment support'],
   },
@@ -884,24 +1040,26 @@ const serviceContent = {
       'Access to government procurement opportunities'
     ],
     eligibility: [
-      'Proprietorships',
-      'Partnership Firms',
-      'LLPs',
-      'Companies',
-      'Trusts',
-      'Other eligible business entities'
+      'Any legally established Indian business entity (Proprietorship, Partnership, LLP, Company, OPC, Trust, Society, or Cooperative) selling goods or services.',
+      'Voluntary seller onboarding; mandatory for suppliers intending to bid or sell directly to Central/State Government departments, PSUs, and autonomous bodies via GeM.',
+      'Applicant must hold a valid Business PAN, active bank account, and Aadhaar-linked mobile of the primary authorised signatory.',
+      'OEM Panel requires brand/trademark ownership or manufacturing capability; Resellers require valid brand authorisation from the OEM; QCI Vendor Assessment or Caution Money applies based on category/turnover.'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Aadhaar Card',
-      'Business Registration Proof',
-      'Bank Account Details',
-      'Mobile Number & Email ID'
-    ],
-    agencyDocuments: [
-      'GeM Registration Application & Government Filing',
-      'Seller Profile Setup',
-      'Application tracking and status updates'
+      'PAN Card & Aadhaar Card of Authorised Signatory',
+      'Business Registration Proof (Udyam / CoI / Partnership Deed / GSTIN)',
+      BANK_ACCOUNT_PROOF_DOC,
+      {
+        id: 'gem-conditional',
+        name: 'OEM / Reseller & Assessment Docs (Conditional)',
+        hasSubtypes: true,
+        hint: 'Required depending on seller category on GeM:',
+        subtypes: [
+          'Trademark / Brand Ownership Proof (for OEM Panel)',
+          'Brand Authorisation Letter (for Resellers)',
+          'ITR / Financial Statements & Caution Money / QCI Vendor Assessment (where applicable)'
+        ]
+      }
     ],
     whyUs: ['OEM vs Reseller panel structuring', 'Direct purchase & L1 bidding advisory', 'Caution money & vendor assessment facilitation', 'Catalogue mapping and listing'],
   },
@@ -924,15 +1082,24 @@ const serviceContent = {
     clientDocuments: [
       'Udyam Registration Certificate, PAN Card & GST Certificate',
       'Constitution Proof (MoA/AoA, Partnership Deed, or Proprietorship Proof)',
-      'Audited Balance Sheets & P&L (or provisional statements for new units)',
-      'List of Plant, Machinery & Testing Equipment',
-      'Premises Ownership/Lease Proof & Cancelled Cheque'
-    ],
-    agencyDocuments: [
-      'NSIC SPRS Eligibility & Monetary Limit Review',
-      'Online SPRS Application & Document Preparation',
-      'Technical Inspection Readiness Support',
-      'Certificate Issuance & 2-Year Renewal Tracking'
+      {
+        id: 'nsic-financials',
+        name: 'Financial Statements (Regular vs Provisional)',
+        hasSubtypes: true,
+        groups: [
+          {
+            label: 'Regular Enlistment (≥ 1 Year Operations)',
+            items: ['Audited Balance Sheets & P&L Statements (up to last 3 years)']
+          },
+          {
+            label: 'Provisional Enlistment (< 1 Year Operations)',
+            items: ['Provisional / Self-Certified Financial Statement & Commencement Proof']
+          }
+        ]
+      },
+      'List of Plant, Machinery & Testing Equipment (with Purchase Values)',
+      BUSINESS_PREMISES_DOC,
+      BANK_ACCOUNT_PROOF_DOC
     ],
     whyUs: ['Single Point Registration Scheme (SPRS) execution', 'Earnest Money Deposit (EMD) exemption advisory', 'Tender capacity assessment mapping', 'Inspection readiness support'],
   },
@@ -946,19 +1113,24 @@ const serviceContent = {
       'Applicable to eligible startups'
     ],
     eligibility: [
-      'Eligible startups meeting the Startup India & DPIIT criteria.',
-      'Businesses incorporated in accordance with the applicable laws.'
+      'Incorporated as a Private Limited Company, LLP, or Registered Partnership Firm (Sole Proprietorships & OPCs are excluded).',
+      'Not older than 10 years from incorporation/registration date.',
+      'Annual turnover not exceeding ₹100 Crore in any preceding financial year.',
+      'Working towards innovation, development, or improvement with scalable business potential.'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Certificate of Incorporation',
-      'Business Details',
-      'Mobile Number & Email ID',
-      'Brief Description of the Business'
-    ],
-    agencyDocuments: [
-      'Startup India & DPIIT Recognition Application & Government Filing',
-      'Application tracking and status updates'
+      'Certificate of Incorporation / LLP / Partnership Registration & Entity PAN',
+      'Authorised Representative Details & Director/Partner Particulars',
+      {
+        id: 'dpiit-innovation',
+        name: 'Innovation & Scalability Proof (Pitch Deck / Website / Brief)',
+        hasSubtypes: true,
+        hint: 'Evidence of innovation, uniqueness, or employment/wealth generation:',
+        subtypes: [
+          'Pitch Deck, Website Link, or Product/Service Profile',
+          'Trademark / Patent / Award / Incubation Details (if applicable)'
+        ]
+      }
     ],
     whyUs: ['Innovation & scalability pitch drafting', 'Form-1 statutory tax holiday application', 'Section 80-IAC tax holiday filing', 'Strategic IP fast-track advisory'],
   },
@@ -981,13 +1153,16 @@ const serviceContent = {
       'Udyam Registration Certificate',
       'Business PAN Card & GST Certificate',
       'Premises & Operational Process Details',
-      'Existing ISO or Quality Certificates (if any)'
-    ],
-    agencyDocuments: [
-      'ZED Portal Registration & Pledge Filing',
-      'Tier Selection & Gap Assessment Support',
-      'Document & On-Site Assessment Preparation',
-      'Certification Tracking & Subsidy Guidance'
+      {
+        id: 'zed-conditional',
+        name: 'Quality Certifications & Category Proofs (Conditional)',
+        hasSubtypes: true,
+        hint: 'Applicable if claiming ISO parameter credits or special-category subsidies:',
+        subtypes: [
+          'Valid ISO 9001 / ISO 14001 / ISO 45001 Certificates (if held)',
+          'Women / SC-ST / NER / SFURTI Cluster Documentation (where claiming additional subsidy)'
+        ]
+      }
     ],
     whyUs: ['Quality management systems (QMS) mapping', 'Environmental compliance (EMS) structuring', 'ZED bronze/silver/gold tier progression', 'Subsidy linkage facilitation'],
   },
@@ -1001,19 +1176,37 @@ const serviceContent = {
       'Food business licence number'
     ],
     eligibility: [
-      'Businesses dealing with food.',
-      'Food manufacturers, traders, importers, transporters, retailers, distributors, restaurants, and other eligible food businesses.'
+      'Mandatory under the Food Safety and Standards Act, 2006 for any Food Business Operator (FBO) manufacturing, processing, storing, distributing, transporting, importing, or selling food.',
+      'Basic Registration (Form A): Petty FBOs with annual turnover ≤ ₹12 lakh and production within prescribed petty limits (e.g., dairy ≤ 500 L/day, meat slaughtering ≤ 2 large / 10 small / 50 poultry birds per day).',
+      'State Licence (Form B): FBOs with annual turnover > ₹12 lakh up to ₹50 crore (or exceeding petty capacity limits up to State ceilings such as 501–50,000 L/day dairy) operating within a single State/UT.',
+      'Central Licence (Form B): FBOs with turnover > ₹50 crore, OR exceeding State capacity ceilings, OR all food importers (regardless of turnover), e-commerce FBOs, multi-state head offices, and units in Central Government premises / airports / seaports.'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Aadhaar Card',
-      'Business Address Proof',
-      'Passport-size Photograph',
-      'Details of Food Business'
-    ],
-    agencyDocuments: [
-      'FSSAI Registration/Licence Application & Government Filing',
-      'Application tracking and status updates'
+      'Photo Identity Proof & Passport-size Photograph of Applicant / Authorised Signatory',
+      BUSINESS_PREMISES_DOC,
+      'List of Food Categories / Products & Declaration Form',
+      {
+        id: 'fssai-conditional',
+        name: 'Licence-Category & Manufacturing Docs (Conditional)',
+        hasSubtypes: true,
+        groups: [
+          {
+            label: 'Required Only for Manufacturers / Processors / Re-Packers (Form B)',
+            items: [
+              'Factory / Kitchen Layout Blueprint & Equipment/Machinery List',
+              'NABL-Accredited Water Quality Analysis Report',
+              'Food Safety Management System (FSMS) Plan & Recall Plan'
+            ]
+          },
+          {
+            label: 'Required for Importers / Special Categories',
+            items: [
+              'Import Export Code (IEC) & Ministry/DGFT Approvals (Central Licence)',
+              'NOC from Municipality / Panchayat (where applicable)'
+            ]
+          }
+        ]
+      }
     ],
     whyUs: ['Basic, State & Central license categorization', 'FoSCoS portal application management', 'Food safety inspection preparation', 'Annual statutory return & renewal retainers'],
   },
@@ -1027,21 +1220,25 @@ const serviceContent = {
       'Helps comply with drug laws'
     ],
     eligibility: [
-      'Eligible manufacturers',
-      'Retail and wholesale medical stores',
-      'Importers and distributors',
-      'Other businesses covered under the applicable law'
+      'Retail pharmacies, wholesale distributors, C&F agents, manufacturers, and importers dealing in drugs/medicines under the Drugs and Cosmetics Act, 1940 and Drugs Rules, 1945.',
+      'Mandatory prior approval before stocking, selling, manufacturing, or distributing any scheduled or non-scheduled drugs.',
+      'Retail (Form 20/21) requires a full-time Registered Pharmacist; Wholesale (Form 20B/21B) requires a Registered Pharmacist or a Competent Person with prescribed degree/experience.',
+      'Premises must meet state-prescribed minimum floor area (typically 10 sq. m for retail or wholesale, 15 sq. m for combined) and cold-storage requirements for biologicals/vaccines.'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Business Registration Proof',
-      'Business Address Proof',
-      'Identity Proof',
-      'Details of the Business'
-    ],
-    agencyDocuments: [
-      'Drug Licence Application & Government Filing',
-      'Application tracking and status updates'
+      'Entity PAN, Constitution Proof & Identity Proof of Directors / Partners / Proprietor',
+      'Registered Pharmacist / Competent Person Qualification & Appointment Letter',
+      {
+        id: 'drug-premises-infra',
+        name: 'Premises Blueprint, Area & Cold-Storage Proof',
+        hasSubtypes: true,
+        hint: 'Required by State Drug Controller / CDSCO:',
+        subtypes: [
+          'Ownership Deed or Registered Rent Agreement + Owner NOC',
+          'Site Plan / Blueprint showing prescribed minimum floor area',
+          'Refrigerator / Cold-Storage Purchase Invoice (for vaccines/biologicals)'
+        ]
+      }
     ],
     whyUs: ['State Drug Controller representation', 'Retail, wholesale & distribution licenses', 'Pharmacist compliance auditing', 'Annual drug license renewal tracking'],
   },
@@ -1055,20 +1252,34 @@ const serviceContent = {
       'Different approvals for manufacturing and import'
     ],
     eligibility: [
-      'Cosmetic manufacturers',
-      'Cosmetic importers',
-      'Other businesses covered under the applicable law'
+      'Mandatory under the Cosmetics Rules, 2020 before manufacturing cosmetics in India or importing cosmetic products into India.',
+      'Manufacturing (Form COS-5 / COS-8) is granted by the State Licensing Authority and requires GMP-compliant premises and qualified technical staff (chemist/pharmacist/science graduate with prescribed experience).',
+      'Import Registration (Form COS-1 / COS-2 via CDSCO SUGAM) is mandatory for Indian importers, authorised Indian agents, or Indian subsidiaries of foreign manufacturers.',
+      'Purely domestic traders/resellers selling locally manufactured cosmetics with valid manufacturer licences do not require a separate manufacturing or import licence.'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Business Registration Proof',
-      'Business Address Proof',
-      'Identity Proof',
-      'Product Details'
-    ],
-    agencyDocuments: [
-      'Cosmetics Licence Application & Government Filing',
-      'Application tracking and status updates'
+      'Entity PAN, Constitution Proof & Authorised Signatory ID Proof',
+      {
+        id: 'cosmetics-route-docs',
+        name: 'Manufacturing vs Import Dossier (Conditional)',
+        hasSubtypes: true,
+        groups: [
+          {
+            label: 'Manufacturing Licence (State Authority — Form COS-5 / COS-8)',
+            items: [
+              'Competent Technical Staff Qualification & Experience Proof',
+              'GMP Premises Blueprint, Machinery List & Product Formulation'
+            ]
+          },
+          {
+            label: 'Import Registration (CDSCO SUGAM — Form COS-1 / COS-2)',
+            items: [
+              'Power of Attorney from Overseas Manufacturer & Free Sale Certificate',
+              'Ingredient List, Label Artwork & Non-Animal Testing Declaration'
+            ]
+          }
+        ]
+      }
     ],
     whyUs: ['CDSCO & State Drug Controller filing', 'GMP manufacturing facility compliance', 'Cosmetic formulation dossier auditing', 'Product label statutory compliance'],
   },
@@ -1082,23 +1293,16 @@ const serviceContent = {
       'Online application in applicable cases'
     ],
     eligibility: [
-      'Manufacturers',
-      'Importers',
-      'Packers',
-      'Dealers',
-      'Repairers',
-      'Other eligible businesses'
+      'Mandatory under the Legal Metrology Act, 2009 and Packaged Commodities Rules, 2011 for manufacturers, packers, and importers of pre-packaged commodities (Rule 27 registration).',
+      'Mandatory state licensing for manufacturers, dealers, and repairers of weighing and measuring instruments, plus model approval for specified instruments.',
+      'Packaged commodities must carry mandatory MRP, net quantity, month/year of manufacture/import, and consumer care declarations.',
+      'Exemptions apply to specified industrial/institutional packages (> 25 kg/L except cement & fertiliser), fast food items packed for immediate consumption, and scheduled drugs.'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Business Registration Proof',
-      'Business Address Proof',
-      'Identity Proof',
-      'Business Details'
-    ],
-    agencyDocuments: [
-      'Legal Metrology Application & Government Filing',
-      'Application tracking and status updates'
+      'Entity PAN, Constitution Proof & Signatory Identity Proof',
+      BUSINESS_PREMISES_DOC,
+      'List of Pre-Packaged Commodities / Weighing Instruments & Label Artwork',
+      'Import Export Code (IEC — Conditional for Importers under Rule 27)'
     ],
     whyUs: ['Packer & importer statutory registration', 'Model approval application management', 'Product label statutory declaration review', 'Weights & measures inspection defense'],
   },
@@ -1112,18 +1316,16 @@ const serviceContent = {
       'Online application in applicable areas'
     ],
     eligibility: [
-      'Buildings covered under the applicable fire safety laws.',
-      'Commercial and industrial premises requiring Fire NOC.'
+      'Mandatory under respective State Fire Services Acts and the National Building Code (NBC) for covered commercial, industrial, institutional, hospital, hotel, warehouse, and high-rise buildings.',
+      'Applicability triggers depend on state-specific height (commonly ≥ 15 m for residential/commercial or ≥ 9–12 m for assembly/institutional) and floor-area/occupancy thresholds.',
+      'Provisional Fire NOC is required prior to building plan approval/construction, and Final Fire NOC is required before occupancy/operations following physical inspection.',
+      'Low-risk single-storey small shops/offices below state thresholds are generally exempt.'
     ],
     clientDocuments: [
-      'Identity Proof',
-      'Property Documents',
-      'Building Plan',
-      'Business Details'
-    ],
-    agencyDocuments: [
-      'Fire NOC Application & Government Filing',
-      'Application tracking and status updates'
+      'Applicant Identity Proof & Business Details',
+      'Property Ownership / Lease Proof',
+      'Sanctioned Building Plan & Fire-Fighting Layout Drawing',
+      'Fire Safety Equipment Installation Certificate (where required by state)'
     ],
     whyUs: ['Comprehensive fire safety architecture check', 'State Fire Department application filing', 'Inspection & testing representation', 'Annual Fire NOC statutory renewal'],
   },
@@ -1137,19 +1339,16 @@ const serviceContent = {
       'Helps comply with environmental laws'
     ],
     eligibility: [
-      'Industries covered under the applicable environmental laws.',
-      'Businesses requiring SPCB approval.'
+      'Mandatory under the Water (Prevention and Control of Pollution) Act, 1974 and Air Act, 1981 for industrial units, hospitals, hotels, and projects classified under Red, Orange, or Green categories by CPCB/SPCB.',
+      'Consent to Establish (CTE) must be obtained prior to commencing construction or machinery installation; Consent to Operate (CTO) is required before starting commercial production.',
+      'White category non-polluting industries are exempt from obtaining CTE/CTO and only require online intimation to the SPCB.',
+      'Hazardous, bio-medical, e-waste, or plastic waste generators may require separate Waste Management Authorisations.'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Business Registration Proof',
-      'Site Plan',
-      'Business Address Proof',
-      'Manufacturing Process Details'
-    ],
-    agencyDocuments: [
-      'SPCB Application & Government Filing',
-      'Application tracking and status updates'
+      'Entity PAN, Constitution Proof & CA Certificate of Capital Investment',
+      BUSINESS_PREMISES_DOC,
+      'Site / Factory Layout Plan & Land Use / Industrial Allotment Proof',
+      'Manufacturing Process Flow, Water/Effluent & Air Emission Details'
     ],
     whyUs: ['CTE & CTO statutory filings', 'Environmental engineering documentation', 'Effluent treatment plant (ETP) compliance', 'Annual environmental audit reports'],
   },
@@ -1163,22 +1362,16 @@ const serviceContent = {
       'Valid across India'
     ],
     eligibility: [
-      'Proprietorships',
-      'Partnership Firms',
-      'LLPs',
-      'Companies',
-      'Other eligible business entities'
+      'Any individual or business entity (Proprietorship, Partnership, LLP, Company, OPC, Trust, or Society) intending to import or export goods or specified services.',
+      'Mandatory under Section 7 of the Foreign Trade (Development & Regulation) Act, 1992 before undertaking any import or export transaction.',
+      'A single PAN-linked 10-digit IEC is valid across all branches and ports in India; an entity cannot hold more than one IEC.',
+      'Annual online confirmation/updation on the DGFT portal between April and June every year is mandatory to keep the IEC active.'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Aadhaar Card',
-      'Business Address Proof',
-      'Bank Account Details',
-      'Mobile Number & Email ID'
-    ],
-    agencyDocuments: [
-      'IEC Application & Government Filing',
-      'Application tracking and status updates'
+      'Entity / Applicant PAN Card',
+      'Aadhaar Card or Class 3 DSC (for e-Sign / authentication)',
+      BUSINESS_PREMISES_DOC,
+      BANK_ACCOUNT_PROOF_DOC
     ],
     whyUs: ['Instant DGFT portal allocation', 'Authorized Dealer (AD) code integration', 'Pan-India customs port mapping', 'Annual DGFT IEC statutory update'],
   },
@@ -1191,16 +1384,25 @@ const serviceContent = {
       'Different authorizations for different business needs'
     ],
     eligibility: [
-      'Businesses eligible under the Foreign Trade Policy.'
+      'Applicant must hold an active DGFT Import Export Code (IEC) and valid RCMC (where claiming FTP scheme benefits or duty exemptions).',
+      'Applicable to eligible manufacturer-exporters, merchant-exporters (with supporting manufacturer), and service exporters under Foreign Trade Policy 2023.',
+      'Advance Authorisation / DFIA: Requires valid SION or self-declared norms and positive value addition for duty-free input imports.',
+      'EPCG: Permits duty-free import of capital goods subject to fulfilling Export Obligation (typically 6× duty saved over 6 years); Restricted/SCOMET items require prior inter-ministerial clearance.'
     ],
     clientDocuments: [
-      'IEC',
-      'Business Details',
-      'Supporting Documents'
-    ],
-    agencyDocuments: [
-      'DGFT Authorization Application & Government Filing',
-      'Application tracking and status updates'
+      'Active IEC, RCMC & Business PAN / GSTIN',
+      'DSC of Authorised Signatory (for DGFT Portal)',
+      {
+        id: 'dgft-scheme-docs',
+        name: 'Scheme-Specific Authorizations & Certificates (Conditional)',
+        hasSubtypes: true,
+        hint: 'Required depending on the DGFT scheme (Advance Auth / EPCG / DFIA):',
+        subtypes: [
+          'SION / Bill of Materials (BOM) & Past Export Performance (Advance Auth)',
+          'Chartered Engineer Certificate & Capital Goods Proforma Invoice (EPCG)',
+          'Shipping Bills, e-BRCs & CA Certificate (for EODC / Redemption)'
+        ]
+      }
     ],
     whyUs: ['Export incentive eligibility auditing', 'Advance Authorization & EPCG filings', 'Export obligation redemption (EODC)', 'DGFT dispute representation'],
   },
@@ -1222,14 +1424,18 @@ const serviceContent = {
     clientDocuments: [
       'Active IEC, Business PAN & GST Certificate',
       'Constitution Proof (MoA/AoA, Partnership Deed, or Proprietorship Proof)',
-      'Cancelled Cheque / Bank Certificate',
-      'Export Turnover Statement (where required by council)'
-    ],
-    agencyDocuments: [
-      'Export Line & Council Mapping Review',
-      'DGFT e-RCMC (Form ANF 2C) Filing',
-      'Council Verification & Fee Coordination',
-      '5-Year Validity & Renewal Tracking'
+      BANK_ACCOUNT_PROOF_DOC,
+      {
+        id: 'rcmc-conditional',
+        name: 'Exporter Category & Turnover Proofs (Conditional)',
+        hasSubtypes: true,
+        hint: 'Additional documents based on exporter category and chosen council:',
+        subtypes: [
+          'Udyam / IEM / Factory Licence (for Manufacturer Exporter status)',
+          'CA-Certified Export Turnover Statement (for turnover-slabbed councils)',
+          'Board Resolution / Authority Letter (if signatory differs from IEC)'
+        ]
+      }
     ],
     whyUs: ['Commodity-specific council identification', 'Export Promotion Council filing', 'Market access initiative eligibility', 'Annual RCMC membership renewal'],
   },
@@ -1242,17 +1448,16 @@ const serviceContent = {
       'Port-specific registration'
     ],
     eligibility: [
-      'Businesses holding a valid IEC.',
-      'Exporters carrying out customs clearance.'
+      'Applicant must hold an active DGFT Import Export Code (IEC) and a valid ICEGATE registration.',
+      'Mandatory for exporters clearing goods through Indian Customs EDI ports and receiving duty drawback, IGST refunds, or RoDTEP/RoSCTL credits directly into their bank account.',
+      'Must maintain an active export-enabled current account with an RBI-authorised AD Category-I bank.',
+      'AD Code must be registered port-wise on ICEGATE for each customs port from which exports are filed.'
     ],
     clientDocuments: [
-      'IEC',
-      'Bank Letter',
-      'Business Details'
-    ],
-    agencyDocuments: [
-      'AD Code Registration & Government Filing',
-      'Application tracking and status updates'
+      'Active IEC, Business PAN & GST Registration Certificate',
+      'AD Code Letter from Authorised Bank (in prescribed Customs format)',
+      'ICEGATE Login Credentials & Class 3 DSC',
+      'Cancelled Cheque of Export Current Account'
     ],
     whyUs: ['Bank AD code letter coordination', 'ICEGATE customs port registration', 'Multi-port EDI linking', 'Drawback account verification'],
   },
@@ -1265,17 +1470,14 @@ const serviceContent = {
       'Access to customs filings'
     ],
     eligibility: [
-      'Businesses with a valid IEC.',
-      'Eligible importers, exporters, and customs stakeholders.'
+      'Applicant must hold an active DGFT Import Export Code (IEC) (for importers/exporters) or valid CBIC/Customs licence (for customs brokers, shipping lines, and logistics operators).',
+      'Mandatory for filing electronic Bills of Entry, Shipping Bills, IGST refund claims, and AD Code registration on Indian Customs EDI.',
+      'Requires a valid Class 3 Digital Signature Certificate (Signing + Encryption) linked to the authorised signatory PAN.'
     ],
     clientDocuments: [
-      'IEC',
-      'Business Details',
-      'Authorised Signatory Details'
-    ],
-    agencyDocuments: [
-      'ICEGATE Registration & Government Filing',
-      'Application tracking and status updates'
+      'Active IEC, Business PAN & GST Certificate',
+      'Class 3 DSC (Signing + Encryption) & Signatory Aadhaar/PAN',
+      'Board Resolution / Authorisation Letter (for Companies / LLPs / Firms)'
     ],
     whyUs: ['Complete ICEGATE user registration', 'DSC authentication linking', 'Customs broker integration advisory', 'Real-time customs clearance tracking'],
   },
@@ -1288,22 +1490,16 @@ const serviceContent = {
       'Issued by licensed Certifying Authorities'
     ],
     eligibility: [
-      'Individuals',
-      'Directors',
-      'Partners',
-      'Authorised Signatories',
-      'Businesses'
+      'Any Indian resident individual, foreign national, company director, partner, or authorised signatory required to sign electronic filings under the Information Technology Act, 2000.',
+      'Class 3 DSC is mandatory for MCA (SPICe+, DIR-3, AOC-4, MGT-7), GST (companies/LLPs), Income Tax (tax audit/corporate ITR), DGFT, e-Tendering, and ICEGATE portals.',
+      'Applicant must complete Aadhaar/PAN eKYC and mandatory video verification per Controller of Certifying Authorities (CCA) guidelines.',
+      'Organisational / DGFT DSCs require authorisation from the entity and valid organisation registration proof.'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Aadhaar Card',
-      'Passport-size Photograph',
-      'Mobile Number & Email ID'
-    ],
-    agencyDocuments: [
-      'DSC Application',
-      'Identity Verification Support',
-      'Application tracking and status updates'
+      'PAN Card & Aadhaar Card (for Paperless eKYC)',
+      'Passport-size Photograph, Mobile Number & Email ID',
+      'Short Video Verification (mandatory per CCA guidelines)',
+      'Organisation Letter / GST / CoI (Conditional for Organisational or DGFT DSC)'
     ],
     whyUs: ['Encrypted Class 3 DSC token issuance', '1-year and 2-year statutory validity', 'Aadhaar / PAN paperless verification', 'Express secure token delivery'],
   },
@@ -1316,18 +1512,17 @@ const serviceContent = {
       'Lifetime validity'
     ],
     eligibility: [
-      'Individuals eligible to be appointed as directors under the Companies Act.'
+      'Natural persons (minimum 18 years old) eligible to be appointed as a director under Section 152 & 164 of the Companies Act, 2013 (not disqualified or declared insolvent).',
+      'Mandatory before appointment as director in any existing or new Indian company; one individual can hold only one DIN (holding multiple DINs is prohibited under Section 155).',
+      'Allotted integratedly via SPICe+ at company incorporation (up to 3 new directors) or via Form DIR-3 with existing company board resolution.',
+      'Annual DIR-3 KYC / DIR-3 KYC Web filing is mandatory to prevent DIN deactivation and ₹5,000 late fee.'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Aadhaar Card',
-      'Passport-size Photograph',
-      'Address Proof',
-      'Mobile Number & Email ID'
-    ],
-    agencyDocuments: [
-      'DIN Application & Government Filing',
-      'Application tracking and status updates'
+      'PAN Card (or Passport mandatory for Foreign Nationals)',
+      MCA_IDENTITY_PROOF_DOC,
+      MCA_ADDRESS_PROOF_DOC,
+      'Passport-size Photograph, Mobile Number & Email ID',
+      'Board Resolution of Existing Company (Conditional for standalone Form DIR-3)'
     ],
     whyUs: ['SPICe+ integrated DIN allotment', 'Standalone DIR-3 application filing', 'Deactivated DIN regularisation', 'DIR-3 KYC annual maintenance'],
   },
@@ -1340,16 +1535,15 @@ const serviceContent = {
       'Helps keep DIN active'
     ],
     eligibility: [
-      'Individuals holding a DIN who are required to complete DIR-3 KYC.'
+      'Mandatory under Rule 12A of the Companies (Appointment and Qualification of Directors) Rules, 2014 for every individual holding an approved DIN as on 31 March of the financial year.',
+      'Applies to both active and disqualified/non-director DIN holders until DIN is formally surrendered.',
+      'Annual filing is due by 30 September each year (e-Form DIR-3 KYC for first-time/updated details; DIR-3 KYC Web when no personal details changed).',
+      'Non-filing deactivates the DIN ("Deactivated due to non-filing of DIR-3 KYC") and attracts a mandatory ₹5,000 government reactivation fee.'
     ],
     clientDocuments: [
       'PAN Card',
       'Aadhaar Card',
       'Mobile Number & Email ID'
-    ],
-    agencyDocuments: [
-      'DIR-3 KYC & Government Filing',
-      'Application tracking and status updates'
     ],
     whyUs: ['On-time annual statutory submission', 'DSC and OTP authenticated filing', 'Multi-director corporate bulk execution', 'Deactivated DIN restoration retainers'],
   },
@@ -1362,16 +1556,16 @@ const serviceContent = {
       'Applicable to eligible entities'
     ],
     eligibility: [
-      'Legal entities covered under the applicable regulatory requirements.'
+      'Legal entities (Companies, LLPs, Partnerships, Trusts, Societies, Government bodies, and Proprietorships/individuals acting in business capacity where permitted) participating in regulated financial transactions.',
+      'Mandatory under RBI directives for non-individual borrowers with aggregate fund-based and non-fund-based credit exposure of ₹5 crore and above (phased down from ₹25 crore).',
+      'Mandatory under RBI rules for single payment transactions of ₹50 crore and above via RTGS/NEFT, OTC derivatives/forex markets, and SEBI-regulated FPIs/issuers.',
+      'Issued by Legal Entity Identifier India Ltd. (LEIL) and requires annual renewal to remain in ISSUED/active status.'
     ],
     clientDocuments: [
-      'PAN Card',
-      'Business Registration Proof',
-      'Authorised Signatory Details'
-    ],
-    agencyDocuments: [
-      'LEI Application & Government Filing',
-      'Application tracking and status updates'
+      'Entity PAN & Constitution Proof (CoI / Partnership Deed / Trust Deed)',
+      'Latest Audited Financial Statements (Balance Sheet & P&L)',
+      'Board Resolution / Letter of Authority (in prescribed LEIL format)',
+      'Parent / Ultimate Parent Entity Details (if applicable)'
     ],
     whyUs: ['CCIL / Global LEI foundation filing', 'Corporate documentation preparation', 'Expedited LEI code allocation', 'Annual LEI statutory renewal tracking'],
   },
@@ -1384,19 +1578,16 @@ const serviceContent = {
       'Helps maintain legal compliance'
     ],
     eligibility: [
-      'Companies',
-      'LLPs',
-      'Other entities required to complete annual statutory filings'
+      'Mandatory for all incorporated Companies (Private, Public, OPC, Section 8) and LLPs registered under the Companies Act, 2013 or LLP Act, 2008 — regardless of turnover or nil business activity.',
+      'Companies must complete annual statutory audit, AGM (except OPC), Form AOC-4 (financials), Form MGT-7/7A (annual return), ADT-1, and Income Tax Return.',
+      'LLPs must file Form 11 (Annual Return within 60 days of FY end) and Form 8 (Statement of Account & Solvency by 30 October), with statutory audit required if turnover > ₹40 lakh or contribution > ₹25 lakh.',
+      'Default attracts daily additional MCA late fees (₹100/day without upper cap on key forms) and director disqualification/company strike-off risks.'
     ],
     clientDocuments: [
       'Financial Statements',
       'Statutory Records',
       'Business Details',
       'Information required for annual filings'
-    ],
-    agencyDocuments: [
-      'Annual Compliance & Government Filings',
-      'Application tracking and status updates'
     ],
     whyUs: ['Dedicated Senior Advisory statutory audits', 'Automated MCA/ROC compliance calendars', 'Financial statement preparation & filing', 'Zero-penalty statutory guarantee'],
   }
@@ -1416,16 +1607,8 @@ export default function ServiceDetail() {
 
 function ServiceDetailContent({ slug, serviceData }) {
   const [selectedConstitution, setSelectedConstitution] = useState('sole-proprietorship');
-  const [expandedSubtypes, setExpandedSubtypes] = useState({});
   const [jurisdictionSphere, setJurisdictionSphere] = useState('state');
   const [regionCode, setRegionCode] = useState('DL');
-
-  const toggleSubtypes = (idx) => {
-    setExpandedSubtypes(prev => ({
-      ...prev,
-      [idx]: !prev[idx]
-    }));
-  };
 
   const isJurisdictionService = slug === 'clra-registration' || slug === 'factory-licence';
   const jurisdictionDetails = isJurisdictionService
@@ -1586,7 +1769,6 @@ function ServiceDetailContent({ slug, serviceData }) {
                               value={selectedConstitution}
                               onChange={(e) => {
                                 setSelectedConstitution(e.target.value);
-                                setExpandedSubtypes({});
                               }}
                               style={{
                                 width: '100%',
@@ -1619,115 +1801,21 @@ function ServiceDetailContent({ slug, serviceData }) {
                       )}
 
                       {/* Documents List */}
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
-                        {content.clientDocumentsByConstitution ? (
-                          (content.clientDocumentsByConstitution[selectedConstitution]?.documents || []).map((docItem, idx, arr) => {
-                            const isExpanded = !!expandedSubtypes[idx];
-                            return (
-                              <div key={idx} style={{ padding: '0.5rem 0', borderBottom: idx < arr.length - 1 ? '1px solid #F3F4F6' : 'none' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1 }}>
-                                    <FileText size={14} style={{ color: docItem.hasSubtypes ? '#C79A45' : '#9CA3AF', flexShrink: 0 }} />
-                                    <span style={{ fontSize: '0.9rem', color: docItem.hasSubtypes ? '#0B172A' : '#374151', fontWeight: docItem.hasSubtypes ? 600 : 400, lineHeight: 1.55 }}>
-                                      {docItem.name}
-                                    </span>
-                                  </div>
-                                  {docItem.hasSubtypes && (
-                                    <button
-                                      type="button"
-                                      onClick={() => toggleSubtypes(idx)}
-                                      style={{
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: '4px',
-                                        fontSize: '0.75rem',
-                                        fontWeight: 600,
-                                        color: isExpanded ? '#92400E' : '#0B172A',
-                                        backgroundColor: isExpanded ? '#FEF3C7' : '#F3F4F6',
-                                        border: '1px solid',
-                                        borderColor: isExpanded ? '#FDE68A' : '#E5E7EB',
-                                        padding: '3px 8px',
-                                        borderRadius: '6px',
-                                        cursor: 'pointer',
-                                        transition: 'all 150ms'
-                                      }}
-                                      onMouseEnter={(e) => { if (!isExpanded) e.currentTarget.style.backgroundColor = '#E5E7EB'; }}
-                                      onMouseLeave={(e) => { if (!isExpanded) e.currentTarget.style.backgroundColor = '#F3F4F6'; }}
-                                    >
-                                      {isExpanded ? (
-                                        <>
-                                          <Minus size={12} style={{ color: '#92400E' }} />
-                                          <span>Hide</span>
-                                        </>
-                                      ) : (
-                                        <>
-                                          <Plus size={12} style={{ color: '#C79A45' }} />
-                                          <span>Details</span>
-                                        </>
-                                      )}
-                                    </button>
-                                  )}
-                                </div>
-
-                                {/* Expandable Subtypes Drawer */}
-                                {docItem.hasSubtypes && isExpanded && (
-                                  <div style={{
-                                    marginTop: '0.5rem',
-                                    marginLeft: '24px',
-                                    padding: '0.625rem 0.875rem',
-                                    background: '#FAF9F6',
-                                    border: '1px solid #EFECE6',
-                                    borderLeft: '3px solid #C79A45',
-                                    borderRadius: '6px',
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    gap: '0.35rem'
-                                  }}>
-                                    <span style={{ fontSize: '0.725rem', fontWeight: 700, color: '#854D0E', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '2px' }}>
-                                      {docItem.hint || 'Any one of the following valid documents:'}
-                                    </span>
-                                    {docItem.subtypes.map((sub, sIdx) => (
-                                      <div key={sIdx} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                                        <span style={{ color: '#C79A45', fontSize: '0.8rem', lineHeight: '1.4' }}>•</span>
-                                        <span style={{ fontSize: '0.825rem', color: '#4B5563', lineHeight: 1.45 }}>{sub}</span>
-                                      </div>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })
-                        ) : (
-                          (content.clientDocuments || serviceData.documents).map((doc, idx, docsArr) => (
-                            <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '0.5rem 0', borderBottom: idx < docsArr.length - 1 ? '1px solid #F3F4F6' : 'none' }}>
-                              <FileText size={14} style={{ color: '#9CA3AF', flexShrink: 0 }} />
-                              <span style={{ fontSize: '0.9rem', color: '#374151', lineHeight: 1.55 }}>{doc.replace('*', '')}</span>
-                            </div>
-                          ))
-                        )}
-                      </div>
+                      <DocumentChecklist
+                        items={
+                          content.clientDocumentsByConstitution
+                            ? (content.clientDocumentsByConstitution[selectedConstitution]?.documents || [])
+                            : (content.clientDocuments || serviceData.documents)
+                        }
+                        resetKey={`${slug}-${selectedConstitution}-${jurisdictionSphere}-${regionCode}`}
+                      />
                     </div>
                   )}
                 </div>
               )}
 
               {/* What Our Team Handles */}
-              {content.agencyDocuments && content.agencyDocuments.length > 0 && (
-                <div style={{ marginBottom: '1.5rem', background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '1.25rem', boxShadow: '0 2px 8px rgba(16,24,40,0.04)' }}>
-                  <h2 style={{ fontSize: '1rem', fontWeight: 700, color: '#0B172A', marginBottom: '0.875rem', fontFamily: 'var(--font-heading)', letterSpacing: '-0.01em', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <ShieldCheck size={16} style={{ color: '#C79A45' }} />
-                    Handled by Our Team
-                  </h2>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '0.4rem' }}>
-                    {content.agencyDocuments.map((doc, idx) => (
-                      <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '0.625rem 0.75rem', background: '#FAFAFA', borderRadius: '8px' }}>
-                        <CheckCircle size={13} style={{ color: '#C79A45', flexShrink: 0 }} />
-                        <span style={{ fontSize: '0.85rem', color: '#374151', fontWeight: 500 }}>{doc}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <HandledByTeamSection supportsFiling={content.supportsFiling !== false} />
             </div>
 
             {/* RIGHT â€” Service Snapshot Sidebar */}
@@ -1909,6 +1997,9 @@ function ServiceDetailContent({ slug, serviceData }) {
         @media (max-width: 767px) {
           .sd-features-grid {
             grid-template-columns: 1fr !important;
+          }
+          .sd-handled-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
           }
         }
       `}</style>

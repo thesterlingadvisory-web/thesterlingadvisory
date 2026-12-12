@@ -22,7 +22,7 @@ const megaMenuCategories = [
       { label: 'Section 8 NGO / Foundation Setup', href: '/services/section-8-company' },
       { label: 'Partnership Firm Registration', href: '/services/partnership-firm-registration' },
       { label: 'Sole Proprietorship Formation', href: '/services/proprietorship-setup' },
-      { label: 'Trust Deed Registration', href: '/services/trust-registration' },
+      { label: 'Trust Registration', href: '/services/trust-registration' },
     ]
   },
   {
