@@ -189,7 +189,7 @@ const serviceContent = {
       'Suitable for family businesses and small enterprises'
     ],
     eligibility: [
-      'Minimum two partners (maximum 50 partners under Companies Act Sec 464).',
+      'Minimum two partners (maximum 50 partners).',
       'Partners can be individuals or eligible legal entities.',
       'Registration with State Registrar of Firms is optional under Sec 58 but required for legal enforceability under Sec 69.'
     ],
@@ -375,7 +375,35 @@ const serviceContent = {
       'PAN & Identity Proof of Settlor and Trustees',
       'Residential Address Proof of Settlor, Trustees & Two Witnesses',
       'Passport-size Photographs, Mobile Number & Email ID',
-      BUSINESS_PREMISES_DOC,
+      {
+        id: 'trust-premises-proof',
+        name: 'Trust Registered Office Address Proof',
+        hasSubtypes: true,
+        groups: [
+          {
+            label: 'Settlor / Trustee Owned Premises',
+            items: [
+              'Property Ownership Deed / Municipal Tax Receipt in Settlor or Trustee’s name',
+              'Recent Utility Bill (Electricity / Water)',
+              'Signed Consent / NOC (where not settled as trust property)'
+            ]
+          },
+          {
+            label: 'Rented / Leased Premises',
+            items: [
+              'Valid Rent / Lease Agreement',
+              'Owner Utility Bill & Signed NOC (where required)'
+            ]
+          },
+          {
+            label: 'Consent-Based / Shared Premises',
+            items: [
+              'Consent Letter from Premises Owner',
+              'Supporting Utility Bill / Ownership Proof'
+            ]
+          }
+        ]
+      },
       {
         id: 'trust-deed-details',
         name: 'Trust Deed Details (Drafted by Our Team)',
