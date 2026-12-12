@@ -113,7 +113,7 @@ const servicesMatrix = [
   { slug: 'opc-registration', tag: 'OPC Incorporation', included: 'Company incorporation filing' },
   { slug: 'public-limited-company', tag: 'Public Limited Incorporation', included: 'Public limited company filing' },
   { slug: 'section-8-company', tag: 'Non-Profit Incorporation', included: 'Section 8 incorporation filing' },
-  { slug: 'pan-tan-tds-services', tag: 'Tax Identification', included: 'PAN, TAN and TDS assistance' },
+  { slug: 'pan-tan-tds-services', tag: 'Tax Identification', included: 'PAN and TAN application support' },
   { slug: 'professional-tax', tag: 'Professional Tax', included: 'Enrolment assistance' },
   { slug: 'gst-amendment', tag: 'GST Amendment', included: 'Registration amendment filing' },
   { slug: 'epf-registration', tag: 'Provident Fund Registration', included: 'Employer registration assistance' },

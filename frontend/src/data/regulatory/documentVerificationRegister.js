@@ -198,7 +198,7 @@ export const documentVerificationRegister = [
   },
   {
     slug: 'pan-tan-tds-services',
-    name: 'PAN, TAN & TDS Services',
+    name: 'PAN & TAN Registration',
     documentsReviewed: ['Identity Proof', 'Address Proof', 'Photograph', 'Business Registration Proof'],
     removed: [],
     added: ['Expandable accepted Identity/Address Proofs for Form 49A/49AA vs TAN Form 49B'],

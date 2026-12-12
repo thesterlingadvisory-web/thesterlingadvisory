@@ -464,7 +464,6 @@ const serviceContent = {
     eligibility: [
       'Service Providers with annual aggregate turnover exceeding ₹20 Lakh (₹10 Lakh for Special Category States).',
       'Suppliers of Goods with annual aggregate turnover exceeding ₹40 Lakh (₹20 Lakh for Special Category States, subject to state opt-ins).',
-      'Inter-state taxable suppliers (subject to Sec 23/24 notifications, e.g. ₹20L/₹10L threshold for inter-state services).',
       'E-commerce operators and taxable suppliers through e-commerce (subject to notified intra-state goods exemptions).',
       'Businesses applying for voluntary GST registration or undergoing Aadhaar authentication.'
     ],
@@ -602,8 +601,7 @@ const serviceContent = {
     eligibility: [
       'Applicant must hold an active GSTIN (registered person under the CGST/SGST Act).',
       'Mandatory under Rule 19 within 15 days of any change in registration particulars (trade name, principal/additional place of business, authorised signatory, partners/directors, or contact details).',
-      'Core field amendments (trade name, principal place, partners/directors) require tax officer approval; non-core fields (email, mobile, bank details) auto-update on portal.',
-      'Changes in PAN or legal constitution (e.g., proprietorship to private limited company) cannot be amended and require a fresh GST registration.'
+      'Core field amendments (trade name, principal place, partners/directors) require tax officer approval; non-core fields (email, mobile, bank details) auto-update on portal.'
     ],
     clientDocuments: [
       'Active GSTIN & Existing Registration Certificate',
@@ -633,44 +631,74 @@ const serviceContent = {
     whyUs: ['Rapid jurisdictional amendment filings', 'Pre-cancellation liability audits', 'Final GSTR-10 statutory return filing', 'Authority notice representation'],
   },
   'pan-tan-tds-services': {
-    overview: 'A Permanent Account Number (PAN) is a unique number issued by the Income Tax Department. A Tax Deduction and Collection Account Number (TAN) is required by persons liable to deduct or collect tax at source (TDS). TDS is a system where tax is deducted while making certain payments like salary, rent, and professional fees. When businesses are required to comply with TDS, they must obtain a TAN.',
+    overview: 'A Permanent Account Number (PAN) is a 10-digit alphanumeric identifier issued by the Income Tax Department under Section 139A. A Tax Deduction and Collection Account Number (TAN) is a 10-digit identifier required under Section 203A by persons and businesses liable to deduct or collect tax at source.',
     features: [
-      'PAN issued by the Income Tax Department',
-      'TAN required for TDS/TCS compliance',
-      'Unique identification numbers',
-      'Required for filing TDS returns',
-      'Applicable to eligible deductors and businesses'
+      'PAN allotment & correction (Form 49A / 49AA)',
+      'PAN for individuals, entities & foreign nationals',
+      'Lifetime PAN validity across India',
+      'TAN allotment & correction (Form 49B)',
+      'Required for employers & tax deductors',
+      'End-to-end NSDL / UTIITSL filing support'
     ],
-    eligibility: [
-      'PAN is mandatory under Section 139A of the Income-tax Act, 1961 for persons with taxable income, businesses/professions with turnover exceeding ₹5 lakh, and entities entering specified financial transactions.',
-      'TAN is mandatory under Section 203A for any person (other than specified individuals/HUFs under Sections 194-IA/194-IB/194M) required to deduct or collect tax at source (TDS/TCS).',
-      'Available to individuals, HUFs, firms, LLPs, companies, trusts, societies, and foreign entities with Indian tax obligations.',
-      'Holding more than one PAN is prohibited and attracts penalty under Section 272B.'
-    ],
-    clientDocuments: [
-      {
-        id: 'pan-tan-id',
-        name: 'Identity & Constitution Proof (PAN Form 49A/49AA & TAN 49B)',
-        hasSubtypes: true,
-        groups: [
+    sectionsByTab: {
+      pan: {
+        label: 'PAN Registration (Form 49A / 49AA)',
+        eligibility: [
+          'Mandatory under Section 139A of the Income-tax Act, 1961 for persons with taxable income, businesses/professions with turnover exceeding ₹5 lakh, and entities entering specified financial transactions.',
+          'Available to individuals, HUFs, partnership firms, LLPs, companies, trusts, societies, and foreign nationals/entities with Indian tax or investment obligations.',
+          'Form 49A applies to Indian citizens and Indian-registered entities; Form 49AA applies to foreign citizens and foreign entities.',
+          'Holding more than one PAN is prohibited and attracts penalty under Section 272B.'
+        ],
+        clientDocuments: [
           {
-            label: 'Individuals (PAN Form 49A)',
-            items: ['Aadhaar Card, Passport, Voter ID, or Driving Licence']
+            id: 'pan-id-address',
+            name: 'Identity, Address & Date of Birth Proof (Any One)',
+            hasSubtypes: true,
+            groups: [
+              {
+                label: 'Indian Individuals / HUFs (Form 49A)',
+                items: ['Aadhaar Card, Passport, Voter ID, or Driving Licence']
+              },
+              {
+                label: 'Indian Companies / LLPs / Firms / Trusts (Form 49A)',
+                items: ['Certificate of Incorporation, LLP Registration, Partnership Deed, or Trust Deed']
+              },
+              {
+                label: 'Foreign Citizens / Foreign Entities (Form 49AA)',
+                items: ['Passport / OCI Card / Apostilled or Consularised Foreign Registration & Address Proof']
+              }
+            ]
           },
-          {
-            label: 'Companies / LLPs / Firms / Trusts (PAN & TAN)',
-            items: ['Certificate of Incorporation / Partnership Deed / Trust Deed', 'PAN of Entity (mandatory for TAN Form 49B)']
-          },
-          {
-            label: 'Foreign Citizens / Entities (PAN Form 49AA)',
-            items: ['Passport / OCI / Apostilled Registration & Address Proof']
-          }
+          'Two Passport-size Photographs (for Individual / HUF PAN)',
+          'Mobile Number & Email ID'
         ]
       },
-      'Passport-size Photographs (for Individual PAN)',
-      'Mobile Number & Email ID'
-    ],
-    whyUs: ['Corporate PAN & TAN allotment', 'Quarterly TDS return e-filing (Form 24Q/26Q)', 'Form 16/16A generation', 'TDS mismatch resolution (Traces)'],
+      tan: {
+        label: 'TAN Registration (Form 49B)',
+        eligibility: [
+          'Mandatory under Section 203A of the Income-tax Act, 1961 for any person or entity liable to deduct tax at source (TDS) or collect tax at source (TCS).',
+          'Required by employers paying taxable salaries and businesses making specified payments (rent, contractor, professional fees, commission) above statutory thresholds.',
+          'Not required for individuals/HUFs deducting TDS solely on property purchase (Sec 194-IA), rent ≥ ₹50,000/month (Sec 194-IB), or specified personal payments (Sec 194M), where PAN is used.',
+          'Applicant must already hold a valid PAN before applying for TAN.'
+        ],
+        clientDocuments: [
+          'Valid PAN Card of the Applicant / Entity (mandatory prerequisite for Form 49B)',
+          {
+            id: 'tan-entity-proof',
+            name: 'Business / Entity Registration Proof (If Applicable)',
+            hasSubtypes: true,
+            hint: 'Required for non-individual deductors:',
+            subtypes: [
+              'Certificate of Incorporation / LLP Registration / Partnership Deed / Trust Deed',
+              'Proprietorship Business Proof (GST / Shops & Establishments / Udyam, if applicable)'
+            ]
+          },
+          'Registered Office / Business Address & Authorised Signatory Details',
+          'Mobile Number & Email ID'
+        ]
+      }
+    },
+    whyUs: ['PAN Form 49A / 49AA filing', 'TAN Form 49B allotment', 'Name & detail correction applications', 'Entity & NRI documentation support'],
   },
   'professional-tax': {
     overview: 'Professional Tax is a tax levied by certain State Governments on professions, trades, employment, and businesses. The requirement to obtain Professional Tax registration depends on the laws of the respective state. Employers and, in some states, professionals and businesses may be required to register and comply with the applicable provisions.',
@@ -1621,6 +1649,7 @@ export default function ServiceDetail() {
 
 function ServiceDetailContent({ slug, serviceData }) {
   const [selectedConstitution, setSelectedConstitution] = useState('sole-proprietorship');
+  const [selectedSectionTab, setSelectedSectionTab] = useState('pan');
   const [jurisdictionSphere, setJurisdictionSphere] = useState('state');
   const [regionCode, setRegionCode] = useState('DL');
 
@@ -1639,13 +1668,23 @@ function ServiceDetailContent({ slug, serviceData }) {
     ]
   };
 
+  const activeSectionTabData = baseContent.sectionsByTab
+    ? (baseContent.sectionsByTab[selectedSectionTab] || Object.values(baseContent.sectionsByTab)[0])
+    : null;
+
   const content = jurisdictionDetails
     ? {
         ...baseContent,
         eligibility: jurisdictionDetails.eligibility,
         clientDocuments: jurisdictionDetails.documents
       }
-    : baseContent;
+    : activeSectionTabData
+      ? {
+          ...baseContent,
+          eligibility: activeSectionTabData.eligibility,
+          clientDocuments: activeSectionTabData.clientDocuments
+        }
+      : baseContent;
 
   const IconComponent = categoryIconMap[serviceData.categoryIcon] || CheckCircle2;
 
@@ -1740,6 +1779,53 @@ function ServiceDetailContent({ slug, serviceData }) {
 
               {slug === 'rcmc-registration' && <RcmcCouncilFinder />}
 
+              {content.sectionsByTab && (
+                <div
+                  role="tablist"
+                  aria-label="Service registration type"
+                  style={{
+                    display: 'inline-flex',
+                    flexWrap: 'wrap',
+                    gap: '6px',
+                    padding: '4px',
+                    marginBottom: '1.25rem',
+                    background: '#FAF9F6',
+                    border: '1px solid #E5E7EB',
+                    borderRadius: '10px',
+                    width: '100%',
+                  }}
+                >
+                  {Object.entries(content.sectionsByTab).map(([tabKey, tabData]) => {
+                    const isActive = selectedSectionTab === tabKey;
+                    return (
+                      <button
+                        key={tabKey}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setSelectedSectionTab(tabKey)}
+                        style={{
+                          flex: '1 1 220px',
+                          padding: '0.6rem 1rem',
+                          borderRadius: '7px',
+                          border: 'none',
+                          cursor: 'pointer',
+                          fontSize: '0.875rem',
+                          fontWeight: 700,
+                          fontFamily: 'var(--font-heading)',
+                          background: isActive ? '#0B172A' : 'transparent',
+                          color: isActive ? '#FFFFFF' : '#4B5563',
+                          boxShadow: isActive ? '0 1px 3px rgba(11,23,42,0.18)' : 'none',
+                          transition: 'all 150ms ease',
+                        }}
+                      >
+                        {tabData.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
               {/* Eligibility + Documents — two clean columns */}
               {((content.eligibility && content.eligibility.length > 0) || (content.clientDocuments && content.clientDocuments.length > 0) || (serviceData.documents && serviceData.documents.length > 0)) && (
                 <div className="sd-document-grid">
@@ -1753,7 +1839,7 @@ function ServiceDetailContent({ slug, serviceData }) {
                       <DocumentChecklist
                         items={content.eligibility}
                         iconType="eligibility"
-                        resetKey={`${slug}-${jurisdictionSphere}-${regionCode}`}
+                        resetKey={`${slug}-${selectedSectionTab}-${jurisdictionSphere}-${regionCode}`}
                       />
                     </div>
                   )}
@@ -1816,7 +1902,7 @@ function ServiceDetailContent({ slug, serviceData }) {
                             ? (content.clientDocumentsByConstitution[selectedConstitution]?.documents || [])
                             : (content.clientDocuments || serviceData.documents)
                         }
-                        resetKey={`${slug}-${selectedConstitution}-${jurisdictionSphere}-${regionCode}`}
+                        resetKey={`${slug}-${selectedConstitution}-${selectedSectionTab}-${jurisdictionSphere}-${regionCode}`}
                       />
                     </div>
                   )}

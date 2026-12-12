@@ -139,7 +139,7 @@ export const ELIGIBILITY_VERIFICATION_REGISTER = [
   },
   {
     slug: 'pan-tan-tds-services',
-    serviceName: 'PAN, TAN & TDS Services',
+    serviceName: 'PAN & TAN Registration',
     category: 'Tax & Accounting',
     governingLaw: 'Income-tax Act, 1961 (Sec 139A, Sec 203A, Sec 272B)',
     authorityOrPortal: 'Income Tax Department / Protean (NSDL) / UTIITSL / TRACES',

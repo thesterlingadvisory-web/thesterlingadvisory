@@ -32,7 +32,7 @@ const megaMenuCategories = [
     items: [
       { label: 'GST Registration', href: '/services/gst-registration', badge: 'Pan-India' },
       { label: 'GST Amendment & Transfer', href: '/services/gst-amendment' },
-      { label: 'PAN, TAN & TDS Services', href: '/services/pan-tan-tds-services' },
+      { label: 'PAN & TAN Registration', href: '/services/pan-tan-tds-services' },
       { label: 'Professional Tax Enrolment', href: '/services/professional-tax' },
     ]
   },

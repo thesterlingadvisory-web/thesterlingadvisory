@@ -94,7 +94,7 @@ export const serviceCategories = [
         timeline: '3-7 Business Days (Subject to Aadhaar & Physical Verification)',
       },
       { id: 'gst-amendment', title: 'GST Amendment & Jurisdictional Transfer', slug: 'gst-amendment', shortDesc: 'Modification of core and non-core GST registration attributes including address, business type, and authorized signatory.' },
-      { id: 'pan-tan', title: 'PAN, TAN & TDS Services', slug: 'pan-tan-tds-services', shortDesc: 'Permanent Account Number, Tax Deduction Account Number allocation, and TDS registration for compliance.' },
+      { id: 'pan-tan', title: 'PAN & TAN Registration', slug: 'pan-tan-tds-services', shortDesc: 'Permanent Account Number (PAN) and Tax Deduction & Collection Account Number (TAN) application and correction services.' },
       { id: 'pt', title: 'Professional Tax Enrolment', slug: 'professional-tax', shortDesc: 'State-mandated employer and employee professional tax registration required in applicable states.' },
     ]
   },
