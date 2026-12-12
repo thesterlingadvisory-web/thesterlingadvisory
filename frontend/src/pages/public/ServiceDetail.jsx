@@ -88,6 +88,23 @@ const MCA_CORPORATE_SUBSCRIBER_DOC = {
   ]
 };
 
+const MCA_FOREIGN_SUBSIDIARY_DOC = {
+  id: 'mca-foreign-subsidiary-optional',
+  name: 'Foreign Subsidiary in India Documents (Optional)',
+  hasSubtypes: true,
+  hint: 'Additional documents required only if incorporating as an Indian subsidiary of a foreign parent company:',
+  subtypes: [
+    'Foreign Parent Company Certificate of Incorporation & Charter Documents (MoA / AoA / Bylaws)',
+    'Foreign Parent Company\'s Board Resolution (Authorising Subsidiary & Signatory) and NOC for Name Reservation',
+    'Foreign Director / Authorised Signatory Passport & Foreign Address Proof',
+    'PAN Undertaking for Foreign Applicants, wherever applicable',
+    'Business Visa / OCI Card along with Arrival Stamps, wherever applicable',
+    'Duly Authenticated MoA & AoA of the Proposed Indian Subsidiary',
+    'Notarisation, Apostille (Hague) or Consularisation of Foreign Documents (+ Certified English Translation, if applicable)',
+    'Government Approval for Foreign Investment, wherever applicable (and Sectoral FDI Route / Shareholding Details)'
+  ]
+};
+
 const BANK_ACCOUNT_PROOF_DOC = {
   id: 'bank-account-proof',
   name: 'Bank Account Proof (Any One)',
@@ -207,7 +224,7 @@ const serviceContent = {
     ],
     eligibility: [
       'Minimum two Partners and at least two Designated Partners (at least one Designated Partner must be resident in India for 120+ days in the financial year).',
-      'No upper limit on total partners and no statutory minimum capital requirement.',
+      'No upper limit on the total number of partners.',
       'Body corporates (Indian or foreign companies/LLPs) can be partners, while Designated Partners must be individuals.',
       'Mandatory LLP Act, 2008 registration to operate with limited liability; a physical registered office address in India is required.',
       'Foreign investment is permitted under automatic/approval routes subject to sector-specific FDI norms.'
@@ -235,8 +252,9 @@ const serviceContent = {
     eligibility: [
       'Minimum two Directors and two Shareholders (maximum 200 shareholders under Section 2(68) of the Companies Act, 2013); the same two individuals can act as both.',
       'At least one Director must be resident in India for at least 182 days in the financial year (Section 149(3)).',
-      'No statutory minimum paid-up capital requirement; body corporates and NRIs/foreign nationals may hold shares subject to FDI norms.',
-      'Mandatory MCA incorporation to operate as a private company with limited liability and a registered office in India.'
+      'Proposed directors must be individuals aged 18+ years (not disqualified under the Companies Act) eligible for DIN and Class 3 DSC.',
+      'Body corporates and NRIs/foreign nationals may hold shares subject to FDI norms.',
+      'Registered office address in India.'
     ],
     clientDocuments: [
       'PAN Card of all Directors & Subscribers',
@@ -245,22 +263,7 @@ const serviceContent = {
       'Passport-size Photographs, Mobile Number & Email ID',
       MCA_REGISTERED_OFFICE_DOC,
       MCA_CORPORATE_SUBSCRIBER_DOC,
-      {
-        id: 'pvt-foreign-subsidiary-optional',
-        name: 'Foreign Subsidiary in India Documents (Optional)',
-        hasSubtypes: true,
-        hint: 'Additional documents required only if incorporating as an Indian subsidiary of a foreign parent company:',
-        subtypes: [
-          'Foreign Parent Company Certificate of Incorporation & Charter Documents (MoA / AoA / Bylaws)',
-          'Foreign Parent Company\'s Board Resolution (Authorising Subsidiary & Signatory) and NOC for Name Reservation',
-          'Foreign Director / Authorised Signatory Passport & Foreign Address Proof',
-          'PAN Undertaking for Foreign Applicants, wherever applicable',
-          'Business Visa / OCI Card along with Arrival Stamps, wherever applicable',
-          'Duly Authenticated MoA & AoA of the Proposed Indian Subsidiary',
-          'Notarisation, Apostille (Hague) or Consularisation of Foreign Documents (+ Certified English Translation, if applicable)',
-          'Government Approval for Foreign Investment, wherever applicable (and Sectoral FDI Route / Shareholding Details)'
-        ]
-      }
+      MCA_FOREIGN_SUBSIDIARY_DOC
     ],
     whyUs: ['Complete SPICe+ constitutional incorporation', 'Memorandum & Articles (MoA & AoA) drafting', 'Director Identification Number (DIN) & DSC allocation', 'Statutory bank account opening authorization'],
   },
@@ -277,9 +280,9 @@ const serviceContent = {
     eligibility: [
       'Minimum seven members (shareholders).',
       'Minimum three directors.',
-      'At least one director must be an Indian resident.',
-      'Registered office address in India.',
-      'Eligible directors and subscribers meeting Companies Act, 2013 norms.'
+      'At least one director must be resident in India for at least 182 days in the financial year (Section 149(3)).',
+      'Proposed directors must be individuals aged 18+ years (not disqualified under the Companies Act) eligible for DIN and Class 3 DSC.',
+      'Registered office address in India.'
     ],
     clientDocuments: [
       'PAN Card of all Directors & Subscribers',
@@ -287,6 +290,7 @@ const serviceContent = {
       MCA_ADDRESS_PROOF_DOC,
       MCA_REGISTERED_OFFICE_DOC,
       MCA_CORPORATE_SUBSCRIBER_DOC,
+      MCA_FOREIGN_SUBSIDIARY_DOC,
       'Proposed Company Names, Business Activity & Shareholding Details'
     ],
     whyUs: ['SPICe+ public company incorporation', 'MoA & AoA constitutional drafting', 'DSC & DIN allocation for directors', 'Post-incorporation statutory setup'],
@@ -304,13 +308,12 @@ const serviceContent = {
     eligibility: [
       'One natural person who is an Indian citizen (resident in India ≥ 120 days or NRI per 2021 Rules).',
       'One eligible nominee (Indian citizen) must be appointed at incorporation.',
-      'A registered office address in India is required.',
-      'No mandatory minimum paid-up capital or turnover conversion threshold applies.'
+      'A registered office address in India is required.'
     ],
     clientDocuments: [
-      'PAN Card of Sole Member & Nominee',
-      MCA_IDENTITY_PROOF_DOC,
-      MCA_ADDRESS_PROOF_DOC,
+      'PAN Card of Sole Director & Nominee',
+      { ...MCA_IDENTITY_PROOF_DOC, name: 'Identity Proof of Sole Director & Nominee' },
+      { ...MCA_ADDRESS_PROOF_DOC, name: 'Residential Address Proof of Sole Director & Nominee (≤ 2 Months Old)' },
       'Nominee Consent (Form INC-3) & Passport-size Photographs',
       MCA_REGISTERED_OFFICE_DOC
     ],
@@ -1719,16 +1722,11 @@ function ServiceDetailContent({ slug, serviceData }) {
                       <h2 style={{ fontSize: '1rem', fontWeight: 700, color: '#0B172A', marginBottom: '0.875rem', fontFamily: 'var(--font-heading)', letterSpacing: '-0.01em' }}>
                         Eligibility Criteria
                       </h2>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
-                        {content.eligibility.map((item, idx) => (
-                          <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '0.5rem 0', borderBottom: idx < content.eligibility.length - 1 ? '1px solid #F3F4F6' : 'none' }}>
-                            <div style={{ width: '20px', height: '20px', borderRadius: '50%', backgroundColor: '#FBF5E8', border: '1px solid rgba(199,154,69,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '1px' }}>
-                              <CheckCircle2 size={11} style={{ color: '#C79A45' }} />
-                            </div>
-                            <span style={{ fontSize: '0.9rem', color: '#374151', lineHeight: 1.55 }}>{item}</span>
-                          </div>
-                        ))}
-                      </div>
+                      <DocumentChecklist
+                        items={content.eligibility}
+                        iconType="eligibility"
+                        resetKey={`${slug}-${jurisdictionSphere}-${regionCode}`}
+                      />
                     </div>
                   )}
 

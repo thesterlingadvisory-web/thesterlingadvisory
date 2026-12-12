@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { FileText, Plus, Minus } from 'lucide-react';
+import { FileText, CheckCircle2, Plus, Minus } from 'lucide-react';
 
 /**
- * Reusable document checklist supporting plain strings and structured expandable items.
+ * Reusable checklist supporting plain strings and structured expandable items
+ * for both Documents Required (`iconType="document"`) and Eligibility Criteria (`iconType="eligibility"`).
  * Resets expanded drawers whenever `resetKey` changes (e.g., constitution or jurisdiction change).
  */
-export default function DocumentChecklist({ items = [], resetKey = '' }) {
+export default function DocumentChecklist({ items = [], resetKey = '', iconType = 'document' }) {
   const [expandedMap, setExpandedMap] = useState({});
 
   useEffect(() => {
@@ -44,12 +45,31 @@ export default function DocumentChecklist({ items = [], resetKey = '' }) {
               borderBottom: idx < items.length - 1 ? '1px solid #F3F4F6' : 'none'
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: 0 }}>
-                <FileText
-                  size={14}
-                  style={{ color: hasExpandable ? '#C79A45' : '#9CA3AF', flexShrink: 0 }}
-                />
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', flex: 1, minWidth: 0 }}>
+                {iconType === 'eligibility' ? (
+                  <div
+                    style={{
+                      width: '20px',
+                      height: '20px',
+                      borderRadius: '50%',
+                      backgroundColor: '#FBF5E8',
+                      border: '1px solid rgba(199,154,69,0.4)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      marginTop: '1px'
+                    }}
+                  >
+                    <CheckCircle2 size={11} style={{ color: '#C79A45' }} />
+                  </div>
+                ) : (
+                  <FileText
+                    size={14}
+                    style={{ color: hasExpandable ? '#C79A45' : '#9CA3AF', flexShrink: 0, marginTop: '4px' }}
+                  />
+                )}
                 <span
                   style={{
                     fontSize: '0.9rem',
