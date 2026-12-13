@@ -119,6 +119,76 @@ export default function DocumentChecklist({ items = [], resetKey = '', iconType 
               )}
             </div>
 
+            {item.table && Array.isArray(item.table.rows) && (
+              <div
+                style={{
+                  marginTop: '0.5rem',
+                  marginLeft: iconType === 'eligibility' ? '30px' : '24px',
+                  overflowX: 'auto',
+                  border: '1px solid #E5E7EB',
+                  borderRadius: '8px',
+                  background: '#FFFFFF'
+                }}
+              >
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', textAlign: 'left' }}>
+                  <thead>
+                    <tr style={{ background: '#FAF9F6', borderBottom: '1px solid #E5E7EB' }}>
+                      {item.table.headers.map((header, hIdx) => (
+                        <th
+                          key={hIdx}
+                          style={{
+                            padding: '0.45rem 0.65rem',
+                            fontWeight: 700,
+                            color: '#0B172A',
+                            whiteSpace: 'nowrap'
+                          }}
+                        >
+                          {header}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {item.table.rows.map((row, rIdx) => (
+                      <tr
+                        key={rIdx}
+                        style={{
+                          borderBottom: rIdx < item.table.rows.length - 1 ? '1px solid #F3F4F6' : 'none'
+                        }}
+                      >
+                        {row.map((cell, cIdx) => (
+                          <td
+                            key={cIdx}
+                            style={{
+                              padding: '0.42rem 0.65rem',
+                              color: cIdx === 0 ? '#0B172A' : '#374151',
+                              fontWeight: cIdx === 0 ? 600 : 400,
+                              whiteSpace: 'nowrap'
+                            }}
+                          >
+                            {cell}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {item.table.note && (
+                  <div
+                    style={{
+                      padding: '0.4rem 0.65rem',
+                      background: '#FAF9F6',
+                      borderTop: '1px solid #EFECE6',
+                      fontSize: '0.75rem',
+                      color: '#6B7280'
+                    }}
+                  >
+                    {item.table.note}
+                  </div>
+                )}
+              </div>
+            )}
+
             {hasExpandable && isExpanded && (
               <div
                 style={{

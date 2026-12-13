@@ -13,7 +13,7 @@ test('new incorporation routes resolve under Business Incorporation Services and
   const homeSrc = fs.readFileSync(new URL('../src/pages/public/Home.jsx', import.meta.url), 'utf8');
   const layoutSrc = fs.readFileSync(new URL('../src/components/layout/PublicLayout.jsx', import.meta.url), 'utf8');
   assert.ok(homeSrc.includes('public-limited-company'));
-  assert.ok(layoutSrc.includes('/services/public-limited-company'));
+  assert.ok(layoutSrc.includes('serviceCategories.map') && layoutSrc.includes('/services/${svc.slug}'));
 });
 
 test('CLRA and Factory Licence jurisdiction selectors stay separate and do not leak Central fees to states', () => {

@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Reveal } from '../../components/ui/Reveal';
 import { Counter } from '../../components/ui/Counter';
 import { useTheme } from '../../utils/ThemeContext';
-import { getServiceBySlug, incorporationCategory } from '../../data/services';
+import { getServiceBySlug, serviceCategories } from '../../data/services';
 import {
   ArrowRight, Building2, Calculator, ShieldCheck, Scale,
   ChevronDown, User, Users, Store, CheckCircle,
@@ -98,39 +98,52 @@ const othersSubOptions = [
   },
 ];
 
-const servicesMatrix = [
-  { slug: 'proprietorship-setup', tag: 'Proprietorship Registration', included: 'Business registration support' },
-  { slug: 'partnership-firm-registration', tag: 'Partnership Registration', included: 'Partnership deed registration', featured: true },
-  { slug: 'llp-registration', tag: 'LLP Incorporation', included: 'LLP incorporation filing', featured: true },
-  { slug: 'private-limited-company', tag: 'Company Incorporation', included: 'Company incorporation filing', featured: true },
-  { slug: 'gst-registration', tag: 'Tax Registration', included: 'GST registration filing', featured: true },
-  { slug: 'udyam-registration', tag: 'MSME Registration', included: 'Udyam enrolment', featured: true },
-  { slug: 'startup-india-recognition', tag: 'Startup Recognition', included: 'DPIIT recognition application', featured: true },
-  { slug: 'fssai-licence', tag: 'Food Safety Licensing', included: 'FSSAI application support', featured: true },
-  { slug: 'shops-establishments', tag: 'Establishment Registration', included: 'Registration application', featured: true },
-  { slug: 'trademark-registration', tag: 'Trademark Protection', included: 'Trademark application filing', featured: true },
-  { slug: 'iec-registration', tag: 'Import Export Registration', included: 'IEC application support', featured: true },
-  { slug: 'opc-registration', tag: 'OPC Incorporation', included: 'Company incorporation filing' },
-  { slug: 'public-limited-company', tag: 'Public Limited Incorporation', included: 'Public limited company filing' },
-  { slug: 'section-8-company', tag: 'Non-Profit Incorporation', included: 'Section 8 incorporation filing' },
-  { slug: 'pan-tan-tds-services', tag: 'Tax Identification', included: 'PAN and TAN application support' },
-  { slug: 'professional-tax', tag: 'Professional Tax', included: 'Enrolment assistance' },
-  { slug: 'gst-amendment', tag: 'GST Amendment', included: 'Registration amendment filing' },
-  { slug: 'epf-registration', tag: 'Provident Fund Registration', included: 'Employer registration assistance' },
-  { slug: 'esic-registration', tag: 'Employee State Insurance', included: 'Employer and employee enrolment' },
-  { slug: 'pollution-control', tag: 'Environmental Consent', included: 'Consent to Establish and Operate assistance' },
-  { slug: 'copyright-registration', tag: 'Copyright Registration', included: 'Copyright application filing' },
-  { slug: 'design-registration', tag: 'Industrial Design Protection', included: 'Design registration assistance' },
-  { slug: 'patent-filing', tag: 'Patent Filing', included: 'Drafting and filing assistance' },
-].map(card => ({ ...getServiceBySlug(card.slug), ...card }));
+const HOME_CARD_OVERRIDES = {
+  'proprietorship-setup': { tag: 'Proprietorship Registration', included: 'Business registration support' },
+  'partnership-firm-registration': { tag: 'Partnership Registration', included: 'Partnership deed registration', featured: true },
+  'llp-registration': { tag: 'LLP Incorporation', included: 'LLP incorporation filing', featured: true },
+  'private-limited-company': { tag: 'Company Incorporation', included: 'Company incorporation filing', featured: true },
+  'opc-registration': { tag: 'OPC Incorporation', included: 'Company incorporation filing' },
+  'public-limited-company': { tag: 'Public Limited Incorporation', included: 'Public limited company filing' },
+  'section-8-company': { tag: 'Non-Profit Incorporation', included: 'Section 8 incorporation filing' },
+  'trust-registration': { tag: 'Trust Structuring', included: 'Trust deed & registration support' },
+  'society-registration': { tag: 'Society Incorporation', included: 'Society registration filing' },
+  'gst-registration': { tag: 'Tax Registration', included: 'GST registration filing', featured: true },
+  'gst-amendment': { tag: 'GST Amendment', included: 'Registration amendment filing' },
+  'pan-tan-tds-services': { tag: 'Tax Identification', included: 'PAN and TAN application support' },
+  'professional-tax': { tag: 'Professional Tax', included: 'Enrolment assistance' },
+  'epf-registration': { tag: 'Provident Fund Registration', included: 'Employer registration assistance' },
+  'esic-registration': { tag: 'Employee State Insurance', included: 'Employer and employee enrolment' },
+  'shops-establishments': { tag: 'Establishment Registration', included: 'Registration application', featured: true },
+  'trademark-registration': { tag: 'Trademark Protection', included: 'Trademark application filing', featured: true },
+  'copyright-registration': { tag: 'Copyright Registration', included: 'Copyright application filing' },
+  'design-registration': { tag: 'Industrial Design Protection', included: 'Design registration assistance' },
+  'patent-filing': { tag: 'Patent Filing', included: 'Drafting and filing assistance' },
+  'udyam-registration': { tag: 'MSME Registration', included: 'Udyam enrolment', featured: true },
+  'startup-india-recognition': { tag: 'Startup Recognition', included: 'DPIIT recognition application', featured: true },
+  'fssai-licence': { tag: 'Food Safety Licensing', included: 'FSSAI application support', featured: true },
+  'pollution-control': { tag: 'Environmental Consent', included: 'Consent to Establish and Operate assistance' },
+  'iec-registration': { tag: 'Import Export Registration', included: 'IEC application support', featured: true },
+};
+
+const servicesMatrix = serviceCategories.flatMap((cat) =>
+  cat.services.map((svc) => {
+    const override = HOME_CARD_OVERRIDES[svc.slug] || {};
+    return {
+      ...getServiceBySlug(svc.slug),
+      tag: override.tag || cat.shortTitle || cat.title,
+      included: override.included || svc.shortDesc,
+      featured: Boolean(override.featured),
+    };
+  })
+);
 
 const practiceAreas = [
   { id: 'all', label: 'All Services' },
-  { id: incorporationCategory.id, label: incorporationCategory.title },
-  { id: 'licensing', label: 'Trade & Sector Licensing', categories: ['industry-specific', 'import-export'] },
-  { id: 'labour-law', label: 'Labour Law Registrations' },
-  { id: 'intellectual-property', label: 'Trademark & IP' },
-  { id: 'registrations', label: 'Tax & Govt Registrations', categories: ['tax-registrations', 'msme-govt'] },
+  ...serviceCategories.map((cat) => ({
+    id: cat.id,
+    label: cat.title,
+  })),
 ];
 
 /* ── Fiduciary FAQ Data ── */

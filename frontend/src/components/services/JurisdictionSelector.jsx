@@ -1,5 +1,5 @@
 import React from 'react';
-import { ExternalLink, ChevronDown, MapPin } from 'lucide-react';
+import { ChevronDown, MapPin } from 'lucide-react';
 import { indiaJurisdictions } from '../../data/regulatory/jurisdictions';
 
 export default function JurisdictionSelector({
@@ -105,13 +105,7 @@ export default function JurisdictionSelector({
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
           <MapPin size={13} style={{ color: '#C79A45', flexShrink: 0 }} />
           <span style={{ fontWeight: 600, color: '#0B172A' }}>Authority:</span>
-          {details.authorityUrl ? (
-            <a href={details.authorityUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#0B172A', textDecoration: 'underline', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              {details.authorityLabel} <ExternalLink size={11} />
-            </a>
-          ) : (
-            <span>{details.authorityLabel}</span>
-          )}
+          <span>{details.authorityLabel}</span>
         </div>
         <div style={{ color: '#475467', lineHeight: 1.5 }}>
           <strong style={{ color: '#0B172A' }}>Statutory Fee Note:</strong> {details.feeNote}

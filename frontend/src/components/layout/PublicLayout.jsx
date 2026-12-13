@@ -5,78 +5,27 @@ import { motion, AnimatePresence } from 'framer-motion';
 import ChatWidget from '../ui/ChatWidget';
 import { useTheme } from '../../utils/ThemeContext';
 import ServiceSearchBar from '../ui/ServiceSearchBar';
-import { incorporationCategory } from '../../data/services';
+import { incorporationCategory, serviceCategories } from '../../data/services';
 
-const megaMenuCategories = [
-  {
-    id: 'incorporation',
-    title: incorporationCategory.title,
-    shortTitle: incorporationCategory.shortTitle,
-    desc: incorporationCategory.description,
-    items: [
-      { label: 'Private Limited Company (Pvt Ltd)', href: '/services/private-limited-company', badge: 'Popular' },
-      { label: 'Public Limited Company', href: '/services/public-limited-company' },
-      { label: 'Limited Liability Partnership (LLP)', href: '/services/llp-registration' },
-      { label: 'One Person Company (OPC)', href: '/services/opc-registration' },
-      { label: 'Section 8 NGO / Foundation Setup', href: '/services/section-8-company' },
-      { label: 'Partnership Firm Registration', href: '/services/partnership-firm-registration' },
-      { label: 'Sole Proprietorship Formation', href: '/services/proprietorship-setup' },
-      { label: 'Trust Registration', href: '/services/trust-registration' },
-    ]
-  },
-  {
-    id: 'tax-gst',
-    title: 'Tax & Govt Registrations',
-    shortTitle: 'Tax & Govt Registrations',
-    desc: 'GST, professional tax, and all tax-related registrations handled by qualified professionals.',
-    items: [
-      { label: 'GST Registration', href: '/services/gst-registration', badge: 'Pan-India' },
-      { label: 'GST Amendment & Transfer', href: '/services/gst-amendment' },
-      { label: 'PAN & TAN Registration', href: '/services/pan-tan-tds-services' },
-      { label: 'Professional Tax Enrolment', href: '/services/professional-tax' },
-    ]
-  },
-  {
-    id: 'labour-law',
-    title: 'Labour Law Registrations',
-    shortTitle: 'Labour Law',
-    desc: 'Employer registration, employee enrolment and workforce compliance.',
-    items: [
-      { label: 'EPF Registration & Governance', href: '/services/epf-registration' },
-      { label: 'ESIC Enrolment & Compliance', href: '/services/esic-registration' },
-      { label: 'Contract Labour Registration & Licensing', href: '/services/clra-registration' },
-      { label: 'Industrial Factory Licence', href: '/services/factory-licence' },
-    ],
-  },
-  {
-    id: 'secretarial-ip',
-    title: 'Trademark & IP',
-    shortTitle: 'Trademark & IP',
-    desc: 'MCA annual returns, board governance, and robust trademark & copyright protection by Senior Corporate Counsel.',
-    items: [
-      { label: 'Trademark Filing & Prosecution', href: '/services/trademark-registration', badge: 'Priority' },
-      { label: 'Copyright Registration', href: '/services/copyright-registration' },
-      { label: 'Industrial Design Protection', href: '/services/design-registration' },
-      { label: 'Patent Drafting & Prosecution', href: '/services/patent-filing' },
-      { label: 'Class 3 Digital Signature (DSC)', href: '/services/dsc-registration' },
-      { label: 'Director Identification Number (DIN)', href: '/services/din-registration' },
-    ]
-  },
-  {
-    id: 'licensing',
-    title: 'Trade Licensing',
-    shortTitle: 'Trade Licensing',
-    desc: 'Sector-specific statutory clearances required for seamless and verified operational compliance.',
-    items: [
-      { label: 'FSSAI Food Safety Licensing', href: '/services/fssai-licence', badge: 'Mandatory' },
-      { label: 'Startup India (DPIIT) Recognition', href: '/services/startup-india-recognition', badge: 'Tax Holiday' },
-      { label: 'Udyam (MSME) Enrolment', href: '/services/udyam-registration' },
-      { label: 'Import Export Code (IEC)', href: '/services/iec-registration' },
-      { label: 'Municipal Trade License', href: '/services/trade-licence' },
-      { label: 'Shops & Establishments License', href: '/services/shops-establishments' },
-    ]
-  }
-];
+const NAV_BADGES = {
+  'private-limited-company': 'Popular',
+  'gst-registration': 'Pan-India',
+  'trademark-registration': 'Priority',
+  'fssai-licence': 'Mandatory',
+  'startup-india-recognition': 'Tax Holiday',
+};
+
+const megaMenuCategories = serviceCategories.map((cat) => ({
+  id: cat.id,
+  title: cat.title,
+  shortTitle: cat.shortTitle || cat.title,
+  desc: cat.description,
+  items: cat.services.map((svc) => ({
+    label: svc.title,
+    href: `/services/${svc.slug}`,
+    ...(NAV_BADGES[svc.slug] ? { badge: NAV_BADGES[svc.slug] } : {}),
+  })),
+}));
 
 export default function PublicLayout() {
   const [isScrolled, setIsScrolled] = useState(false);

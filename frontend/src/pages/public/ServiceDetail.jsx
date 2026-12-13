@@ -105,6 +105,32 @@ const MCA_FOREIGN_SUBSIDIARY_DOC = {
   ]
 };
 
+const UDYAM_THRESHOLDS_ITEM = {
+  id: 'udyam-composite-thresholds',
+  name: 'Composite MSME classification thresholds:',
+  table: {
+    headers: ['Category', 'Investment Limit', 'Turnover Limit'],
+    rows: [
+      ['Micro', '≤ ₹2.5 crore', '≤ ₹10 crore'],
+      ['Small', '≤ ₹25 crore', '≤ ₹100 crore'],
+      ['Medium', '≤ ₹125 crore', '≤ ₹500 crore']
+    ],
+    note: 'Export turnover is excluded from turnover calculation.'
+  }
+};
+
+const UDYAM_SELF_DECL_ITEM = {
+  id: 'udyam-self-decl',
+  name: 'Information Required for Self-Declaration (No Uploads Needed)',
+  hasSubtypes: true,
+  hint: 'Udyam is a 100% online self-declaration portal — no document scans are uploaded:',
+  subtypes: [
+    'GSTIN (if applicable), Bank Account Number & IFSC Code',
+    'NIC Activity Classification Code & Number of Employees',
+    'Plant & Machinery Investment & Turnover figures (auto-fetched where ITR/GST linked)'
+  ]
+};
+
 const BANK_ACCOUNT_PROOF_DOC = {
   id: 'bank-account-proof',
   name: 'Bank Account Proof (Any One)',
@@ -738,17 +764,16 @@ const serviceContent = {
     overview: 'Employees’ Provident Fund (EPF) Registration enrols your establishment with the EPFO under the Code on Social Security, 2020 and the EPF Scheme, 2026. It enables compliant provident fund, pension (EPS), and deposit-linked insurance (EDLI) coverage for eligible employees, supported by structured monthly Electronic Challan-cum-Return (ECR) filings.',
     features: [
       'Mandatory at 20+ qualifying employees',
-      '₹25,000/month statutory wage ceiling (w.e.f. 17 Sep 2026)',
+      '₹25,000/month statutory wage ceiling (Basic + DA)',
       '12% employer & 12% employee standard contribution (10% for notified classes)',
       'Voluntary coverage below 20 with majority employee consent',
       'Covers EPF, EPS pension & EDLI insurance benefits',
-      'UAN linking & monthly ECR filing within 15 days'
+      'UAN linking & monthly ECR filing'
     ],
     eligibility: [
       'Establishments employing 20 or more qualifying employees (including relevant contractor workers), subject to statutory exclusions.',
-      'Employees earning up to ₹25,000/month in statutory wages (effective 17 September 2026), or existing EPF members regardless of pay rise.',
-      'Establishments with fewer than 20 employees opting for voluntary coverage by employer and majority employee agreement.',
-      'Coverage ordinarily continues even if headcount subsequently falls below 20.'
+      'Employees earning up to ₹25,000/month in statutory wages (Basic + DA), or existing EPF members regardless of pay rise.',
+      'Establishments with fewer than 20 employees opting for voluntary coverage by employer and majority employee agreement.'
     ],
     clientDocuments: [
       'Entity PAN & Constitution Proof (CoI / Partnership Deed / Registration)',
@@ -767,13 +792,12 @@ const serviceContent = {
       '3.25% employer & 0.75% employee standard contribution',
       'Medical care for insured persons & eligible family members',
       'Sickness, maternity, disablement & injury cash benefits',
-      'Monthly Form 2 & contribution filing within 15 days'
+      'Monthly return filing'
     ],
     eligibility: [
       'Establishments employing 10 or more persons (excluding seasonal factories) in notified areas, or 1+ employee in notified hazardous occupations.',
-      'Employees earning up to ₹21,000/month (₹25,000/month for eligible persons with disabilities, effective 21 November 2026).',
-      'Establishments opting for voluntary coverage with employer and majority employee agreement, subject to ESIC notification.',
-      'Employee share exempted where average daily wages are up to ₹176 (employer share still applies, subject to statutory relief).'
+      'Employees earning up to ₹21,000/month (₹25,000/month for eligible persons with disabilities).',
+      'Establishments opting for voluntary coverage with employer and majority employee agreement, subject to ESIC notification.'
     ],
     clientDocuments: [
       'Entity PAN & Constitution / Establishment Registration Record',
@@ -818,8 +842,7 @@ const serviceContent = {
     eligibility: [
       'Mandatory under the respective State Shops and Commercial Establishments Act for retail shops, offices, restaurants, clinics, warehouses, IT/ITES units, and commercial establishments.',
       'Application is typically required within 30 days of commencing business operations, even for sole proprietors without employees in many states (worker-count thresholds vary by state; e.g., Maharashtra exempts < 10 workers from full registration, requiring only Intimation).',
-      'Each physical branch or outlet within a state/municipality generally requires its own establishment registration.',
-      'Factories covered under the Factories Act, 1948 and government offices are generally exempt.'
+      'Each physical branch or outlet within a state/municipality generally requires its own establishment registration.'
     ],
     clientDocuments: [
       'PAN Card & Aadhaar Card of Proprietor / Authorised Signatory',
@@ -1051,25 +1074,101 @@ const serviceContent = {
     eligibility: [
       'Manufacturing, service, and eligible retail/wholesale trading enterprises across Proprietorships, Partnerships, LLPs, Companies, OPCs, HUFs, Societies, and Trusts.',
       'Voluntary registration under the MSMED Act, 2006 (mandatory in practice to avail MSME priority sector lending, tender/EMD exemptions, delayed-payment protection, and government subsidies).',
-      'Composite classification thresholds (effective 1 April 2025): Micro — investment in plant & machinery/equipment ≤ ₹2.5 crore and turnover ≤ ₹10 crore.',
-      'Small — investment ≤ ₹25 crore and turnover ≤ ₹100 crore; Medium — investment ≤ ₹125 crore and turnover ≤ ₹500 crore (export turnover is excluded from turnover calculation).',
-      'An Aadhaar-linked mobile number of the authorised signatory and Business PAN are mandatory; crossing either investment or turnover limit moves the enterprise to the higher category.'
+      UDYAM_THRESHOLDS_ITEM,
+      'Enterprise must meet the above investment and turnover criteria, and provide a valid Business PAN along with the authorised signatory’s Aadhaar-linked mobile number.'
     ],
-    clientDocuments: [
-      'Aadhaar Card (Mobile-Linked) of Proprietor / Managing Partner / Authorised Signatory',
-      'Business PAN Card (mandatory for Udyam API verification)',
-      {
-        id: 'udyam-self-decl',
-        name: 'Information Required for Self-Declaration (No Uploads Needed)',
-        hasSubtypes: true,
-        hint: 'Udyam is a 100% online self-declaration portal — no document scans are uploaded:',
-        subtypes: [
-          'GSTIN (if applicable), Bank Account Number & IFSC Code',
-          'NIC Activity Classification Code & Number of Employees',
-          'Plant & Machinery Investment & Turnover figures (auto-fetched where ITR/GST linked)'
+    eligibilityByConstitution: {
+      'sole-proprietorship': [
+        'Individual proprietor running a manufacturing, service, or eligible retail/wholesale trading enterprise.',
+        'Voluntary registration under the MSMED Act, 2006 (required in practice for MSME priority lending, tender/EMD exemptions, and subsidies).',
+        UDYAM_THRESHOLDS_ITEM,
+        'Proprietor’s individual PAN and Aadhaar-linked mobile number are mandatory.'
+      ],
+      'partnership-firm': [
+        'Registered or unregistered Partnership Firm engaged in manufacturing, service, or eligible retail/wholesale trading.',
+        'Voluntary registration under the MSMED Act, 2006 (required in practice for MSME priority lending, tender/EMD exemptions, and subsidies).',
+        UDYAM_THRESHOLDS_ITEM,
+        'Partnership Firm’s separate PAN and the Managing Partner’s Aadhaar-linked mobile number are mandatory.'
+      ],
+      'llp': [
+        'Limited Liability Partnership (LLP) incorporated under the LLP Act, 2008 engaged in manufacturing, service, or eligible retail/wholesale trading.',
+        'Voluntary registration under the MSMED Act, 2006 (required in practice for MSME priority lending, tender/EMD exemptions, and subsidies).',
+        UDYAM_THRESHOLDS_ITEM,
+        'LLP’s entity PAN and a Designated Partner’s Aadhaar-linked mobile number are mandatory.'
+      ],
+      'private-limited-company': [
+        'Private Limited, Public Limited, or One Person Company (OPC) incorporated under the Companies Act, 2013 engaged in manufacturing, service, or eligible trading.',
+        'Voluntary registration under the MSMED Act, 2006 (required in practice for MSME priority lending, tender/EMD exemptions, and subsidies).',
+        UDYAM_THRESHOLDS_ITEM,
+        'Company’s separate PAN and an Authorised Director’s Aadhaar-linked mobile number are mandatory.'
+      ],
+      'huf': [
+        'Hindu Undivided Family (HUF) engaged in manufacturing, service, or eligible retail/wholesale trading.',
+        'Voluntary registration under the MSMED Act, 2006 (required in practice for MSME priority lending, tender/EMD exemptions, and subsidies).',
+        UDYAM_THRESHOLDS_ITEM,
+        'HUF’s separate PAN and the Karta’s Aadhaar-linked mobile number are mandatory.'
+      ],
+      'society-trust': [
+        'Registered Society, Trust, or Co-operative Society engaged in eligible manufacturing, service, or retail/wholesale trading activities.',
+        'Voluntary registration under the MSMED Act, 2006 (required in practice for MSME priority lending, tender/EMD exemptions, and subsidies).',
+        UDYAM_THRESHOLDS_ITEM,
+        'Entity’s PAN and an Authorised Signatory’s Aadhaar-linked mobile number are mandatory.'
+      ]
+    },
+    clientDocumentsByConstitution: {
+      'sole-proprietorship': {
+        label: 'Sole Proprietorship',
+        documents: [
+          'Aadhaar Card (Mobile-Linked for OTP) of Proprietor',
+          'Individual PAN Card of Proprietor (mandatory for Udyam API verification)',
+          UDYAM_SELF_DECL_ITEM
+        ]
+      },
+      'partnership-firm': {
+        label: 'Partnership Firm',
+        documents: [
+          'Aadhaar Card (Mobile-Linked for OTP) of Managing Partner',
+          'PAN Card of the Partnership Firm (mandatory for Udyam API verification)',
+          'Partnership Deed & Partner Particulars (for entity details)',
+          UDYAM_SELF_DECL_ITEM
+        ]
+      },
+      'llp': {
+        label: 'Limited Liability Partnership (LLP)',
+        documents: [
+          'Aadhaar Card (Mobile-Linked for OTP) of Designated Partner',
+          'PAN Card of the LLP (mandatory for Udyam API verification)',
+          'LLP Certificate of Incorporation / LLPIN Details',
+          UDYAM_SELF_DECL_ITEM
+        ]
+      },
+      'private-limited-company': {
+        label: 'Private / Public Limited Company / OPC',
+        documents: [
+          'Aadhaar Card (Mobile-Linked for OTP) of Authorised Director',
+          'PAN Card of the Company (mandatory for Udyam API verification)',
+          'Certificate of Incorporation (CIN) Details',
+          UDYAM_SELF_DECL_ITEM
+        ]
+      },
+      'huf': {
+        label: 'Hindu Undivided Family (HUF)',
+        documents: [
+          'Aadhaar Card (Mobile-Linked for OTP) of Karta',
+          'PAN Card of the HUF (mandatory for Udyam API verification)',
+          UDYAM_SELF_DECL_ITEM
+        ]
+      },
+      'society-trust': {
+        label: 'Society / Trust / Co-operative',
+        documents: [
+          'Aadhaar Card (Mobile-Linked for OTP) of Authorised Signatory',
+          'PAN Card of the Society / Trust (mandatory for Udyam API verification)',
+          'Registration Certificate / Trust Deed Details',
+          UDYAM_SELF_DECL_ITEM
         ]
       }
-    ],
+    },
     whyUs: ['Aadhaar/PAN API integration', 'NIC code optimization for maximum scheme eligibility', 'Priority sector lending classification advisory', 'MSME Samadhaan delayed payment support'],
   },
   'gem-registration': {
@@ -1217,39 +1316,93 @@ const serviceContent = {
       'Registration or licence based on business size',
       'Food business licence number'
     ],
-    eligibility: [
-      'Mandatory under the Food Safety and Standards Act, 2006 for any Food Business Operator (FBO) manufacturing, processing, storing, distributing, transporting, importing, or selling food.',
-      'Basic Registration (Form A): Petty FBOs with annual turnover ≤ ₹12 lakh and production within prescribed petty limits (e.g., dairy ≤ 500 L/day, meat slaughtering ≤ 2 large / 10 small / 50 poultry birds per day).',
-      'State Licence (Form B): FBOs with annual turnover > ₹12 lakh up to ₹50 crore (or exceeding petty capacity limits up to State ceilings such as 501–50,000 L/day dairy) operating within a single State/UT.',
-      'Central Licence (Form B): FBOs with turnover > ₹50 crore, OR exceeding State capacity ceilings, OR all food importers (regardless of turnover), e-commerce FBOs, multi-state head offices, and units in Central Government premises / airports / seaports.'
-    ],
-    clientDocuments: [
-      'Photo Identity Proof & Passport-size Photograph of Applicant / Authorised Signatory',
-      BUSINESS_PREMISES_DOC,
-      'List of Food Categories / Products & Declaration Form',
-      {
-        id: 'fssai-conditional',
-        name: 'Licence-Category & Manufacturing Docs (Conditional)',
-        hasSubtypes: true,
-        groups: [
+    sectionsByTab: {
+      basic: {
+        label: 'Basic Registration (Form A)',
+        authorityLabel: 'FoSCoS Form A — Local Registering Authority (Designated Officer / FSO)',
+        feeNote: '₹100 / year (valid 1–5 years).',
+        eligibility: [
+          'Petty Food Business Operators (FBOs) with annual aggregate turnover ≤ ₹12 lakh.',
+          'Includes petty manufacturers, hawkers, home kitchens, small food stalls, tea shops, and small retailers.',
+          'Production capacity must stay within petty thresholds (e.g., dairy ≤ 500 L/day, meat slaughtering ≤ 2 large / 10 small / 50 poultry birds per day).',
+          'Not eligible for food importers, e-commerce platforms, or businesses operating across multiple states under one registration.'
+        ],
+        clientDocuments: [
+          'Photo Identity Proof of Applicant (Aadhaar / Voter ID / PAN / Driving Licence)',
+          'Passport-size Photograph of Applicant',
+          BUSINESS_PREMISES_DOC,
+          'Nature of Business & Food Category Declaration (Form A)'
+        ]
+      },
+      state: {
+        label: 'State Licence (Form B)',
+        authorityLabel: 'FoSCoS Form B — State Licensing Authority',
+        feeNote: '₹2,000 – ₹5,000 / year based on business category & capacity (valid 1–5 years).',
+        eligibility: [
+          'FBOs operating within a single State/UT with annual turnover > ₹12 lakh up to ₹50 crore.',
+          'Also mandatory for FBOs exceeding Basic Registration capacity limits up to State ceilings (e.g., 501–50,000 L/day dairy) even if turnover is ≤ ₹12 lakh.',
+          'Covers mid-sized restaurants, cloud kitchens, caterers, food transporters, cold storages, wholesalers, and state-level manufacturers/re-packers.',
+          'Separate State Licence is required for each State/UT where food business premises are located.'
+        ],
+        clientDocuments: [
+          'Photo Identity & Address Proof + Photographs of Proprietor / Partners / Directors',
+          'Business Constitution Proof (CoI / Partnership Deed / LLP / Shops & Establishments)',
+          BUSINESS_PREMISES_DOC,
+          'List of Food Categories / Products & Signed Declaration Form B',
+          'Food Safety Management System (FSMS) Plan & Recall Plan',
           {
-            label: 'Required Only for Manufacturers / Processors / Re-Packers (Form B)',
-            items: [
-              'Factory / Kitchen Layout Blueprint & Equipment/Machinery List',
-              'NABL-Accredited Water Quality Analysis Report',
-              'Food Safety Management System (FSMS) Plan & Recall Plan'
+            id: 'fssai-state-mfg',
+            name: 'Manufacturing & Local NOC Docs (Conditional)',
+            hasSubtypes: true,
+            hint: 'Required only for manufacturers, processors, re-packers, or notified trades:',
+            subtypes: [
+              'Factory / Kitchen Layout Blueprint & Equipment/Machinery List (Manufacturers)',
+              'NABL-Accredited Water Quality Analysis Report (Manufacturers / Processors)',
+              'Municipality / Panchayat NOC (where applicable)'
             ]
-          },
+          }
+        ]
+      },
+      central: {
+        label: 'Central Licence (Form B)',
+        authorityLabel: 'FoSCoS Form B — Central Licensing Authority (FSSAI)',
+        feeNote: '₹7,500 / year (valid 1–5 years).',
+        eligibility: [
+          'FBOs with annual turnover > ₹50 crore, OR exceeding State Licence capacity ceilings (e.g., > 50,000 L/day dairy).',
+          'Mandatory for all food importers (regardless of turnover), e-commerce FBOs, and 100% Export Oriented Units (EOUs).',
+          'Mandatory for Head Offices of FBOs operating in two or more States/UTs (in addition to respective State/Basic licences for each unit).',
+          'Mandatory for catering/food units in Central Government premises, railways, airports, seaports, and defence establishments.'
+        ],
+        clientDocuments: [
+          'Photo Identity & Address Proof + Photographs of Directors / Partners / Authorised Signatory',
+          'Entity Constitution Proof (CoI / MoA-AoA / Partnership Deed / LLP Agreement)',
+          BUSINESS_PREMISES_DOC,
+          'List of Food Categories / Products & Signed Form B / Form IX Nomination',
+          'Food Safety Management System (FSMS) Plan & Recall Plan',
           {
-            label: 'Required for Importers / Special Categories',
-            items: [
-              'Import Export Code (IEC) & Ministry/DGFT Approvals (Central Licence)',
-              'NOC from Municipality / Panchayat (where applicable)'
+            id: 'fssai-central-conditional',
+            name: 'Importer, Manufacturing & Authority NOC Docs (Conditional)',
+            hasSubtypes: true,
+            groups: [
+              {
+                label: 'Importers & Special Central Categories',
+                items: [
+                  'Import Export Code (IEC) Certificate (Mandatory for all food importers)',
+                  'Ministry / DGFT / Airport / Port / Railway Authority NOC (where applicable)'
+                ]
+              },
+              {
+                label: 'Manufacturers / Processors / Re-Packers',
+                items: [
+                  'Factory Layout Blueprint & Equipment/Machinery List',
+                  'NABL-Accredited Water Quality Analysis Report'
+                ]
+              }
             ]
           }
         ]
       }
-    ],
+    },
     whyUs: ['Basic, State & Central license categorization', 'FoSCoS portal application management', 'Food safety inspection preparation', 'Annual statutory return & renewal retainers'],
   },
   'drug-licence': {
@@ -1668,23 +1821,34 @@ function ServiceDetailContent({ slug, serviceData }) {
     ]
   };
 
-  const activeSectionTabData = baseContent.sectionsByTab
-    ? (baseContent.sectionsByTab[selectedSectionTab] || Object.values(baseContent.sectionsByTab)[0])
+  const sectionTabKeys = baseContent.sectionsByTab ? Object.keys(baseContent.sectionsByTab) : [];
+  const activeSectionTabKey = sectionTabKeys.includes(selectedSectionTab)
+    ? selectedSectionTab
+    : (sectionTabKeys[0] || '');
+  const activeSectionTabData = activeSectionTabKey
+    ? baseContent.sectionsByTab[activeSectionTabKey]
     : null;
 
   const content = jurisdictionDetails
     ? {
-        ...baseContent,
-        eligibility: jurisdictionDetails.eligibility,
-        clientDocuments: jurisdictionDetails.documents
-      }
+      ...baseContent,
+      eligibility: jurisdictionDetails.eligibility,
+      clientDocuments: jurisdictionDetails.documents
+    }
     : activeSectionTabData
       ? {
+        ...baseContent,
+        eligibility: activeSectionTabData.eligibility,
+        clientDocuments: activeSectionTabData.clientDocuments
+      }
+      : baseContent.eligibilityByConstitution
+        ? {
           ...baseContent,
-          eligibility: activeSectionTabData.eligibility,
-          clientDocuments: activeSectionTabData.clientDocuments
+          eligibility:
+            baseContent.eligibilityByConstitution[selectedConstitution] ||
+            baseContent.eligibility
         }
-      : baseContent;
+        : baseContent;
 
   const IconComponent = categoryIconMap[serviceData.categoryIcon] || CheckCircle2;
 
@@ -1781,48 +1945,121 @@ function ServiceDetailContent({ slug, serviceData }) {
 
               {content.sectionsByTab && (
                 <div
-                  role="tablist"
-                  aria-label="Service registration type"
                   style={{
-                    display: 'inline-flex',
-                    flexWrap: 'wrap',
-                    gap: '6px',
-                    padding: '4px',
                     marginBottom: '1.25rem',
                     background: '#FAF9F6',
                     border: '1px solid #E5E7EB',
                     borderRadius: '10px',
+                    padding: '6px',
                     width: '100%',
                   }}
                 >
-                  {Object.entries(content.sectionsByTab).map(([tabKey, tabData]) => {
-                    const isActive = selectedSectionTab === tabKey;
-                    return (
-                      <button
-                        key={tabKey}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        onClick={() => setSelectedSectionTab(tabKey)}
-                        style={{
-                          flex: '1 1 220px',
-                          padding: '0.6rem 1rem',
-                          borderRadius: '7px',
-                          border: 'none',
-                          cursor: 'pointer',
-                          fontSize: '0.875rem',
-                          fontWeight: 700,
-                          fontFamily: 'var(--font-heading)',
-                          background: isActive ? '#0B172A' : 'transparent',
-                          color: isActive ? '#FFFFFF' : '#4B5563',
-                          boxShadow: isActive ? '0 1px 3px rgba(11,23,42,0.18)' : 'none',
-                          transition: 'all 150ms ease',
-                        }}
-                      >
-                        {tabData.label}
-                      </button>
-                    );
-                  })}
+                  <div
+                    role="tablist"
+                    aria-label="Service registration type"
+                    style={{
+                      display: 'inline-flex',
+                      flexWrap: 'wrap',
+                      gap: '6px',
+                      width: '100%',
+                    }}
+                  >
+                    {Object.entries(content.sectionsByTab).map(([tabKey, tabData]) => {
+                      const isActive = activeSectionTabKey === tabKey;
+                      return (
+                        <button
+                          key={tabKey}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          onClick={() => setSelectedSectionTab(tabKey)}
+                          style={{
+                            flex: '1 1 180px',
+                            padding: '0.6rem 0.9rem',
+                            borderRadius: '7px',
+                            border: 'none',
+                            cursor: 'pointer',
+                            fontSize: '0.85rem',
+                            fontWeight: 700,
+                            fontFamily: 'var(--font-heading)',
+                            background: isActive ? '#0B172A' : 'transparent',
+                            color: isActive ? '#FFFFFF' : '#4B5563',
+                            boxShadow: isActive ? '0 1px 3px rgba(11,23,42,0.18)' : 'none',
+                            transition: 'all 150ms ease',
+                          }}
+                        >
+                          {tabData.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {(activeSectionTabData?.authorityLabel || activeSectionTabData?.feeNote) && (
+                    <div
+                      style={{
+                        marginTop: '6px',
+                        padding: '0.6rem 0.75rem 0.35rem',
+                        borderTop: '1px solid #EFECE6',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.25rem',
+                        fontSize: '0.8rem',
+                        color: '#475467',
+                      }}
+                    >
+                      {activeSectionTabData.authorityLabel && (
+                        <div>
+                          <strong style={{ color: '#0B172A' }}>Authority / Form:</strong>{' '}
+                          {activeSectionTabData.authorityLabel}
+                        </div>
+                      )}
+                      {activeSectionTabData.feeNote && (
+                        <div>
+                          <strong style={{ color: '#0B172A' }}>Statutory Govt Fee:</strong>{' '}
+                          {activeSectionTabData.feeNote}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Full-width Constitution Selector when both Eligibility & Documents vary by constitution */}
+              {content.eligibilityByConstitution && content.clientDocumentsByConstitution && (
+                <div style={{ marginBottom: '1.25rem', background: '#FAF9F6', border: '1px solid #E5E7EB', borderRadius: '10px', padding: '0.75rem 0.875rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.4rem' }}>
+                    Business Constitution Type
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <select
+                      value={selectedConstitution}
+                      onChange={(e) => setSelectedConstitution(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '0.55rem 2.25rem 0.55rem 0.75rem',
+                        fontSize: '0.875rem',
+                        fontWeight: 600,
+                        color: '#0B172A',
+                        backgroundColor: '#FFFFFF',
+                        border: '1.5px solid #D1D5DB',
+                        borderRadius: '8px',
+                        outline: 'none',
+                        cursor: 'pointer',
+                        appearance: 'none',
+                        WebkitAppearance: 'none',
+                        boxShadow: '0 1px 2px rgba(16,24,40,0.05)',
+                        transition: 'all 150ms'
+                      }}
+                      onFocus={(e) => { e.target.style.borderColor = '#C79A45'; e.target.style.boxShadow = '0 0 0 3px rgba(199,154,69,0.15)'; }}
+                      onBlur={(e) => { e.target.style.borderColor = '#D1D5DB'; e.target.style.boxShadow = '0 1px 2px rgba(16,24,40,0.05)'; }}
+                    >
+                      {Object.entries(content.clientDocumentsByConstitution).map(([cKey, cData]) => (
+                        <option key={cKey} value={cKey}>
+                          {cData.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown size={16} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: '#6B7280' }} />
+                  </div>
                 </div>
               )}
 
@@ -1839,7 +2076,7 @@ function ServiceDetailContent({ slug, serviceData }) {
                       <DocumentChecklist
                         items={content.eligibility}
                         iconType="eligibility"
-                        resetKey={`${slug}-${selectedSectionTab}-${jurisdictionSphere}-${regionCode}`}
+                        resetKey={`${slug}-${selectedConstitution}-${activeSectionTabKey}-${jurisdictionSphere}-${regionCode}`}
                       />
                     </div>
                   )}
@@ -1853,8 +2090,8 @@ function ServiceDetailContent({ slug, serviceData }) {
                         </h2>
                       </div>
 
-                      {/* Constitution Selector (If Service supports Constitution-based docs) */}
-                      {content.clientDocumentsByConstitution && (
+                      {/* Constitution Selector (If Service supports Constitution-based docs only) */}
+                      {content.clientDocumentsByConstitution && !content.eligibilityByConstitution && (
                         <div style={{ marginBottom: '1rem', background: '#FAF9F6', border: '1px solid #E5E7EB', borderRadius: '10px', padding: '0.75rem 0.875rem' }}>
                           <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.4rem' }}>
                             Business Constitution Type
@@ -1902,7 +2139,7 @@ function ServiceDetailContent({ slug, serviceData }) {
                             ? (content.clientDocumentsByConstitution[selectedConstitution]?.documents || [])
                             : (content.clientDocuments || serviceData.documents)
                         }
-                        resetKey={`${slug}-${selectedConstitution}-${selectedSectionTab}-${jurisdictionSphere}-${regionCode}`}
+                        resetKey={`${slug}-${selectedConstitution}-${activeSectionTabKey}-${jurisdictionSphere}-${regionCode}`}
                       />
                     </div>
                   )}
